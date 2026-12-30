@@ -407,7 +407,7 @@ textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);borde
 
 <!-- LOGIN -->
 <div class="login-screen" id="loginScreen"><div class="login-card">
-<div class="login-logo"><img src="cok-logo.jpg" alt="COK"></div><h1>COK SMART LEARN</h1><p class="tag">JAMB preparation · online version 8</p>
+<div class="login-logo"><img src="cok-logo.jpg" alt="COK"></div><h1>COK SMART LEARN</h1><p class="tag">JAMB preparation · online version 9</p>
 <div id="authLogin"><div class="field"><label for="liPhone">Phone number</label><input id="liPhone" type="tel" ></div><div class="field"><label for="liPass">Password</label><input id="liPass" type="password" ></div>
 <button class="btn-primary" onclick="login()">Log in</button>
 <button class="btn-light" onclick="authView('authReg')">Register as a new student</button>
@@ -1955,6 +1955,123 @@ openMenu = async k => {
 const renderBefore10 = renderExam;
 renderExam = area => { renderBefore10(area); $(area + 'Calc').append($('calcBtn'), $('calc')); };
 calcBtn.onclick = () => { $('calc').hidden = !$('calc').hidden; if (!$('calc').hidden) $('calc').scrollIntoView({block:'nearest'}); };
+</script>
+<style>
+.exam-sticky{position:sticky;z-index:16;background:var(--bg);padding:6px 0}
+.exam-sticky .exam-header{position:static;gap:8px;margin-bottom:6px}
+.exam-sticky .q-nav{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0;position:relative}
+.exam-sticky .q-nav button{flex:0 0 38px;height:36px;padding:0}
+.cand{display:flex;flex-direction:column;align-items:center;font-size:10px;max-width:80px;text-align:center}
+.cand img{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.q-img{display:block;max-width:100%;height:auto;margin:10px auto;border-radius:10px;background:#fff}
+</style>
+<script>
+/* ===== QUESTION IMAGES, STICKY EXAM BAR, BOOKSTORE ===== */
+let pendingImages = {}; const imageCache = {};
+function shrinkImage(src) {
+  return new Promise((ok, no) => { const i = new Image();
+    i.onload = () => { const c = document.createElement('canvas'), r = Math.min(1, 900 / Math.max(i.width, i.height));
+      c.width = i.width * r; c.height = i.height * r; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', .72)); };
+    i.onerror = no; i.src = src; });
+}
+const readFile = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
+async function storeImage(id, src) {
+  const data = await shrinkImage(src);
+  if (data.length > 900000) throw new Error('image too large');
+  await fs.doc('images/' + id).set({data}); imageCache[id] = data;
+}
+async function showImage(ref, after) {
+  if (!ref || !after) return;
+  const img = Object.assign(document.createElement('img'), {className:'q-img', alt:'Illustration for this question'});
+  after.after(img);
+  if (link(ref)) { img.src = ref; return; }
+  try { if (!imageCache[ref]) { const d = await fs.doc('images/' + ref).get(); if (d.exists) imageCache[ref] = d.data().data; } } catch(e) {}
+  if (imageCache[ref]) img.src = imageCache[ref]; else img.alt = 'Illustration could not load. Check your internet.';
+}
+
+/* add or edit one question */
+$('qExp').closest('.field').insertAdjacentHTML('afterend', '<div class="field"><label for="qImgFile">Image or illustration (optional)</label><input id="qImgFile" type="file" accept="image/*"></div><div class="field"><label for="qImg">Image link or saved image (clear to remove)</label><input id="qImg"></div>');
+qFields.img = 'qImg';
+const saveBefore = saveQ, resetBefore = resetQ;
+resetQ = () => { resetBefore(); $('qImg').value = $('qImgFile').value = ''; };
+saveQ = async () => {
+  const f = $('qImgFile').files[0];
+  if (isAdmin && f) { const id = uid(); try { await storeImage(id, await readFile(f)); } catch(e) { return alert('The image could not be uploaded. Try a smaller JPG or PNG.'); } $('qImg').value = id; $('qImgFile').value = ''; }
+  saveBefore();
+};
+
+/* bulk import: pictures inside Word files, or an IMAGE: link line */
+const parseBefore = parseQuestions;
+parseQuestions = raw => {
+  const out = parseBefore(raw.replace(/^[ \t]*image[ \t]*:[ \t]*(https:\/\/\S+)[ \t]*$/gim, '⟦$1⟧'));
+  out.good.forEach(q => {
+    const take = t => t.replace(/\s*⟦(.*?)⟧/g, (m, ref) => { q.img = ref; return ''; }).trim();
+    q.text = take(q.text); q.explanation = take(q.explanation); for (const k in q.options) q.options[k] = take(q.options[k]);
+  });
+  return out;
+};
+async function uploadPending() {
+  const ids = Object.keys(pendingImages).filter(id => bank.some(q => q.img === id)); let failed = 0;
+  for (const id of ids) { try { await storeImage(id, pendingImages[id]); } catch(e) { failed++; } }
+  if (ids.length) alert(`${ids.length - failed} image(s) uploaded.` + (failed ? ` ${failed} failed; add them by editing the question.` : ''));
+  pendingImages = {};
+}
+function wordText(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  doc.querySelectorAll('img').forEach(i => { const id = uid(); pendingImages[id] = i.getAttribute('src'); i.replaceWith(`\n⟦${id}⟧\n`); });
+  doc.querySelectorAll('br').forEach(b => b.replaceWith('\n'));
+  return [...doc.body.querySelectorAll('p,li,h1,h2,h3,h4')].filter(e => !e.querySelector('p,li')).map(e => e.textContent).join('\n');
+}
+bulkUpload = async input => {
+  const f = input.files[0]; if (!f || !isAdmin) return;
+  try {
+    pendingImages = {};
+    const raw = /\.docx$/i.test(f.name) ? wordText((await mammoth.convertToHtml({arrayBuffer: await f.arrayBuffer()})).value) : await f.text();
+    if (importText(raw)) await uploadPending();
+  } catch(e) { alert('Could not read the file. Word upload needs internet.'); }
+  input.value = '';
+};
+
+/* sticky exam bar with candidate photo and question numbers */
+const renderBefore11 = renderExam;
+renderExam = area => {
+  renderBefore11(area);
+  const box = $(area), head = box.querySelector('.exam-header'), nav = box.querySelector('.q-nav'); if (!head) return;
+  const bar = document.createElement('div'); bar.className = 'exam-sticky'; bar.style.top = (document.querySelector('.topbar').offsetHeight || 0) + 'px';
+  head.before(bar); bar.append(head, nav);
+  head.insertAdjacentHTML('afterbegin', `<div class="cand"><img src="${user.photo || 'cok-logo.jpg'}" alt=""><span>${esc(user.name)}</span></div>`);
+  const cur = nav.querySelector('.current'); if (cur) nav.scrollLeft = cur.offsetLeft - nav.clientWidth / 2;
+  showImage(exam.questions[exam.current].img, box.querySelector('.q-card .meta').nextElementSibling);
+};
+const submitBefore11 = submitExam;
+submitExam = (id, auto) => {
+  const list = exam ? exam.questions : [];
+  submitBefore11(id, auto);
+  $(id).querySelectorAll('.review-item').forEach((item, i) => showImage(list[i]?.img, item.firstElementChild));
+};
+
+/* bookstore with payment links */
+$('tiles').insertAdjacentHTML('beforeend', `<button class="card" onclick="openTile('Bookstore')">Bookstore</button>`);
+adminPage.insertAdjacentHTML('beforeend', '<div class="card" data-tile="Bookstore" hidden><div class="field"><label for="bTitle">Book title</label><input id="bTitle"></div><div class="field"><label for="bPrice">Price (₦)</label><input id="bPrice" type="number" min="0"></div><div class="field"><label for="bUrl">Paystack or Flutterwave payment link</label><input id="bUrl" type="url" placeholder="https://"></div><button class="btn-primary" onclick="saveBook()">Add book</button><div id="bookAdmin"></div></div>');
+cards.push(adminPage.lastElementChild);
+const bookRows = admin => (shared.books || []).map(b => `<div class="row"><b>${esc(b.title)}</b><br>₦${Number(b.price).toLocaleString()}<br>${admin ? `<button class="btn-danger" onclick="deleteBook('${b.id}')">Delete</button>` : `<a class="btn-gold dl" href="${b.url}" target="_blank" rel="noopener">Buy</a>`}</div>`).join('');
+async function saveBook() {
+  const title = $('bTitle').value.trim(), price = Number($('bPrice').value), u = link($('bUrl').value.trim());
+  if (!isAdmin) return;
+  if (!title || !(price > 0) || !u) return alert('Add a title, price and https payment link.');
+  if (await saveShared({...shared, books:[...(shared.books || []), {id:uid(), title, price, url:u.href}]})) { $('bTitle').value = $('bPrice').value = $('bUrl').value = ''; $('bookAdmin').innerHTML = bookRows(true); alert('Book added.'); }
+}
+async function deleteBook(id) { if (isAdmin && confirm('Delete this book?') && await saveShared({...shared, books:shared.books.filter(b => b.id !== id)})) $('bookAdmin').innerHTML = bookRows(true); }
+const tileBefore11 = openTile; openTile = name => { tileBefore11(name); if (name === 'Bookstore') $('bookAdmin').innerHTML = bookRows(true); };
+MENU.books = 'Bookstore';
+document.querySelector('[data-m="timetable"]').insertAdjacentHTML('afterend', `<button class="btn-light" data-m="books" onclick="openMenu('books')">Bookstore</button>`);
+PAGES.privacy[1] += para(['<b>Payments:</b> books are paid for on the payment provider’s own page. This app does not collect card details.']);
+const menuBefore11 = openMenu;
+openMenu = async k => {
+  if (k !== 'books') return menuBefore11(k);
+  $('menu').hidden = true; $('infoTitle').textContent = 'Bookstore';
+  $('infoBody').innerHTML = (bookRows() || '<p class="hint">No books on sale yet.</p>') + '<p class="hint">After paying, send your receipt to COK to receive your book.</p>'; showPage('info');
+};
 </script>
 </body>
 </html>
