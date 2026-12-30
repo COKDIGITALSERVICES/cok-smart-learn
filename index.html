@@ -397,14 +397,14 @@ textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);borde
 
 <!-- LOGIN -->
 <div class="login-screen" id="loginScreen"><div class="login-card">
-<div class="login-logo"><img src="cok-logo.jpg" alt="COK"></div><h1>COK SMART LEARN</h1><p class="tag">JAMB preparation</p>
+<div class="login-logo"><img src="cok-logo.jpg" alt="COK"></div><h1>COK SMART LEARN</h1><p class="tag">JAMB preparation · online version 3</p>
 <div id="authLogin"><div class="field"><label for="liPhone">Phone number</label><input id="liPhone" type="tel" ></div><div class="field"><label for="liPass">Password</label><input id="liPass" type="password" ></div>
 <button class="btn-primary" onclick="login()">Log in</button>
 <button class="btn-light" onclick="authView('authReg')">Register as a new student</button>
 <button class="btn-outline" onclick="authView('authAdmin')">Administrator login</button></div>
 <div id="authReg" hidden><div class="field"><label for="rName">Full name</label><input id="rName" type="text" ></div><div class="field"><label for="rPhone">Phone number</label><input id="rPhone" type="tel" placeholder="08012345678"></div><div class="field"><label for="rEmail">Email (optional)</label><input id="rEmail" type="email" ></div><div class="field"><label for="rGender">Gender</label><select id="rGender"><option value="">Select</option><option>Female</option><option>Male</option></select></div><div class="field"><label for="rDob">Date of birth</label><input id="rDob" type="date" ></div><div class="field"><label for="rState">State</label><select id="rState"><option value="">Select</option><option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option><option>Anambra</option><option>Bauchi</option><option>Bayelsa</option><option>Benue</option><option>Borno</option><option>Cross River</option><option>Delta</option><option>Ebonyi</option><option>Edo</option><option>Ekiti</option><option>Enugu</option><option>FCT</option><option>Gombe</option><option>Imo</option><option>Jigawa</option><option>Kaduna</option><option>Kano</option><option>Katsina</option><option>Kebbi</option><option>Kogi</option><option>Kwara</option><option>Lagos</option><option>Nasarawa</option><option>Niger</option><option>Ogun</option><option>Ondo</option><option>Osun</option><option>Oyo</option><option>Plateau</option><option>Rivers</option><option>Sokoto</option><option>Taraba</option><option>Yobe</option><option>Zamfara</option></select></div><div class="field"><label for="rLga">LGA</label><input id="rLga" type="text" ></div><div class="field"><label for="rInst">Target institution</label><input id="rInst" type="text" ></div><div class="field"><label for="rCourse">Intended course</label><input id="rCourse" type="text" ></div><div class="field"><label for="rJamb">JAMB registration number (optional)</label><input id="rJamb" type="text" ></div><div class="field"><label for="rPhoto">Passport photograph</label><input id="rPhoto" type="file" accept="image/*"></div><div class="field"><label for="rPass">Password (at least 6 characters)</label><input id="rPass" type="password" ></div><div class="field"><label for="rPass2">Confirm password</label><input id="rPass2" type="password" ></div>
 <button class="btn-primary" onclick="register()">Create account</button><button class="btn-outline" onclick="authView('authLogin')">Back to log in</button></div>
-<div id="authAdmin" hidden><p class="login-note" id="adminNote"></p><div class="field"><label for="aPass">Admin password</label><input id="aPass" type="password" ></div>
+<div id="authAdmin" hidden><p class="login-note" id="adminNote"></p><div class="field"><label for="aEmail">Admin email</label><input id="aEmail" type="email"></div><div class="field"><label for="aPass">Admin password</label><input id="aPass" type="password" ></div>
 <button class="btn-primary" onclick="adminLogin()">Continue</button><button class="btn-outline" onclick="authView('authLogin')">Back</button></div>
 </div></div>
 
@@ -477,7 +477,7 @@ textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);borde
             <option>Government</option>
             <option>Literature</option>
             <option>CRS</option>
-            <option>IRS</option>
+            <option>IRS</option><option>Commerce</option><option>Accounting</option><option>Geography</option><option>Agricultural Science</option><option>History</option>
           </select>
         </div>
         <div class="field"><label for="pracTopic">Topic</label><select id="pracTopic"></select></div>
@@ -524,7 +524,7 @@ textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);borde
             <option>Government</option>
             <option>Literature</option>
             <option>CRS</option>
-            <option>IRS</option>
+            <option>IRS</option><option>Commerce</option><option>Accounting</option><option>Geography</option><option>Agricultural Science</option><option>History</option>
           </select>
         </div>
         <div class="field">
@@ -546,7 +546,7 @@ textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);borde
         </div>
         <button class="btn-gold" style="width:100%" onclick="startMock()">Start timed mock →</button>
       </div>
-      <div class="card"><h3>Full UTME mock</h3><p class="hint">Use of English (60) and three other subjects (40 each), 2 hours.</p><div class="field"><label for="u2">Subject 2</label><select id="u2"><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option><option>Government</option><option>Literature</option><option>CRS</option><option>IRS</option></select></div><div class="field"><label for="u3">Subject 3</label><select id="u3"><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option><option>Government</option><option>Literature</option><option>CRS</option><option>IRS</option></select></div><div class="field"><label for="u4">Subject 4</label><select id="u4"><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option><option>Government</option><option>Literature</option><option>CRS</option><option>IRS</option></select></div><button class="btn-primary" onclick="startUTME()">Start full mock</button></div>
+      <div class="card"><h3>Full UTME mock</h3><p class="hint">Use of English (60) and three other subjects (40 each), 2 hours.</p><div class="field"><label for="u2">Subject 2</label><select id="u2"><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option><option>Government</option><option>Literature</option><option>CRS</option><option>IRS</option><option>Commerce</option><option>Accounting</option><option>Geography</option><option>Agricultural Science</option><option>History</option></select></div><div class="field"><label for="u3">Subject 3</label><select id="u3"><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option><option>Government</option><option>Literature</option><option>CRS</option><option>IRS</option><option>Commerce</option><option>Accounting</option><option>Geography</option><option>Agricultural Science</option><option>History</option></select></div><div class="field"><label for="u4">Subject 4</label><select id="u4"><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option><option>Government</option><option>Literature</option><option>CRS</option><option>IRS</option><option>Commerce</option><option>Accounting</option><option>Geography</option><option>Agricultural Science</option><option>History</option></select></div><button class="btn-primary" onclick="startUTME()">Start full mock</button></div>
       <div id="mockArea"></div>
     </section>
 
@@ -578,13 +578,13 @@ textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);borde
 
 <section id="page-elesson" class="page"><div class="section-title"><h2>E-Lesson</h2></div>
 <button class="btn-gold" style="width:100%;margin-bottom:12px" onclick="showPage('formula')">Open formula collection</button>
-<div class="card"><div class="field"><label for="eSub">Subject</label><select id="eSub"><option value="">All subjects</option><option>Use of English</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option><option>Government</option><option>Literature</option><option>CRS</option><option>IRS</option></select></div><div id="docList"></div></div></section>
+<div class="card"><div class="field"><label for="eSub">Subject</label><select id="eSub"><option value="">All subjects</option><option>Use of English</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option><option>Government</option><option>Literature</option><option>CRS</option><option>IRS</option><option>Commerce</option><option>Accounting</option><option>Geography</option><option>Agricultural Science</option><option>History</option></select></div><div id="docList"></div></div></section>
 
 <section id="page-formula" class="page"><div class="section-title"><h2>Formula collection</h2><button onclick="showPage('elesson')">Back to E-Lesson</button></div>
 <div class="card"><div class="field"><label for="fSub">Subject</label><select id="fSub"><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Economics</option></select></div><div class="field"><label for="fFind">Search formulas</label><input id="fFind" type="text" ></div><div id="formulaList"></div></div></section>
 
 <section id="page-admin" class="page"><div class="section-title"><h2>Administrator</h2></div>
-<div class="card"><h3 id="qTitle">Add a question</h3><div class="field"><label for="qSub">Subject</label><select id="qSub"><option>Use of English</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option><option>Government</option><option>Literature</option><option>CRS</option><option>IRS</option></select></div><div class="field"><label for="qTop">Topic</label><input id="qTop" type="text" ></div><div class="field"><label for="qText">Question</label><input id="qText" type="text" ></div><div class="field"><label for="qA">Option A</label><input id="qA" type="text" ></div><div class="field"><label for="qB">Option B</label><input id="qB" type="text" ></div><div class="field"><label for="qC">Option C</label><input id="qC" type="text" ></div><div class="field"><label for="qD">Option D</label><input id="qD" type="text" ></div><div class="field"><label for="qAns">Correct answer</label><select id="qAns"><option>A</option><option>B</option><option>C</option><option>D</option></select></div><div class="field"><label for="qExp">Explanation</label><input id="qExp" type="text" ></div>
+<div class="card"><h3 id="qTitle">Add a question</h3><div class="field"><label for="qSub">Subject</label><select id="qSub"><option>Use of English</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option><option>Government</option><option>Literature</option><option>CRS</option><option>IRS</option><option>Commerce</option><option>Accounting</option><option>Geography</option><option>Agricultural Science</option><option>History</option></select></div><div class="field"><label for="qTop">Topic</label><input id="qTop" type="text" ></div><div class="field"><label for="qText">Question</label><input id="qText" type="text" ></div><div class="field"><label for="qA">Option A</label><input id="qA" type="text" ></div><div class="field"><label for="qB">Option B</label><input id="qB" type="text" ></div><div class="field"><label for="qC">Option C</label><input id="qC" type="text" ></div><div class="field"><label for="qD">Option D</label><input id="qD" type="text" ></div><div class="field"><label for="qAns">Correct answer</label><select id="qAns"><option>A</option><option>B</option><option>C</option><option>D</option></select></div><div class="field"><label for="qExp">Explanation</label><input id="qExp" type="text" ></div>
 <button class="btn-primary" onclick="saveQ()">Save question</button> <button class="btn-outline" onclick="resetQ()">Clear</button></div>
 <div class="card"><h3>Bulk import questions</h3><p class="hint">Upload a .docx or .txt file, or paste the questions. Add a TOPIC line for topic-by-topic practice. Type the option letters yourself.</p>
 <pre>CLASS: JAMB candidate
@@ -601,10 +601,10 @@ SOLUTION: Explanation
 ---</pre><input type="file" accept=".docx,.txt" onchange="bulkUpload(this)">
 <div class="field"><label for="paste">Or paste here</label><textarea id="paste" rows="6"></textarea></div><button class="btn-primary" onclick="importPasted()">Import pasted questions</button></div>
 <div class="card"><h3>Welcome message and COK details</h3><div class="field"><label for="i_welcome">Welcome address</label><textarea id="i_welcome" rows="5"></textarea></div><div class="field"><label for="i_phone">Phone</label><input id="i_phone"></div><div class="field"><label for="i_email">Email</label><input id="i_email"></div><div class="field"><label for="i_address">Address</label><input id="i_address"></div><button class="btn-primary" onclick="saveInfo()">Save details</button></div>
-<div class="card"><h3>Question bank</h3><div class="field"><label for="bankSub">Filter by subject</label><select id="bankSub"><option value="">All subjects</option><option>Use of English</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option><option>Government</option><option>Literature</option><option>CRS</option><option>IRS</option></select></div><div class="field"><label for="bankFind">Search question or topic</label><input id="bankFind" type="text" ></div><div id="bankList"></div></div>
-<div class="card"><h3>Upload an e-lesson</h3><div class="field"><label for="dSub">Subject</label><select id="dSub"><option>Use of English</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option><option>Government</option><option>Literature</option><option>CRS</option><option>IRS</option></select></div><div class="field"><label for="dName">Title</label><input id="dName" type="text" ></div><div class="field"><label for="dFile">PDF or Word file</label><input id="dFile" type="file" accept=".pdf,.doc,.docx"></div><button class="btn-primary" onclick="saveDoc()">Publish e-lesson</button><div id="adminDocs"></div></div>
+<div class="card"><h3>Question bank</h3><div class="field"><label for="bankSub">Filter by subject</label><select id="bankSub"><option value="">All subjects</option><option>Use of English</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option><option>Government</option><option>Literature</option><option>CRS</option><option>IRS</option><option>Commerce</option><option>Accounting</option><option>Geography</option><option>Agricultural Science</option><option>History</option></select></div><div class="field"><label for="bankFind">Search question or topic</label><input id="bankFind" type="text" ></div><div id="bankList"></div></div>
+<div class="card"><h3>Upload an e-lesson</h3><div class="field"><label for="dSub">Subject</label><select id="dSub"><option>Use of English</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option><option>Government</option><option>Literature</option><option>CRS</option><option>IRS</option><option>Commerce</option><option>Accounting</option><option>Geography</option><option>Agricultural Science</option><option>History</option></select></div><div class="field"><label for="dName">Title</label><input id="dName" type="text" ></div><div class="field"><label for="dFile">PDF or Word file</label><input id="dFile" type="file" accept=".pdf,.doc,.docx"></div><button class="btn-primary" onclick="saveDoc()">Publish e-lesson</button><div id="adminDocs"></div></div>
 <div class="card"><h3>Add a formula</h3><div class="field"><label for="nfSub">Subject</label><select id="nfSub"><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Economics</option></select></div><div class="field"><label for="nfName">Name</label><input id="nfName" type="text" ></div><div class="field"><label for="nfText">Formula</label><input id="nfText" type="text" ></div><button class="btn-primary" onclick="saveFormula()">Add formula</button></div>
-<div class="card"><h3>Upload a video lesson</h3><div class="field"><label for="vSub">Subject</label><select id="vSub"><option>Use of English</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option><option>Government</option><option>Literature</option><option>CRS</option><option>IRS</option></select></div><div class="field"><label for="vTop">Topic</label><input id="vTop" type="text" ></div><div class="field"><label for="vName">Lesson title</label><input id="vName" type="text" ></div><div class="field"><label for="vDesc">Description</label><input id="vDesc" type="text" ></div><div class="field"><label for="vFile">Video file</label><input id="vFile" type="file" accept="video/*"></div><div class="field"><label for="vUrl">Or a video link</label><input id="vUrl" type="url" placeholder="https://…/lesson.mp4"></div><div class="field"><label for="vMat">Lesson material (optional)</label><input id="vMat" type="file" ></div><button class="btn-primary" onclick="saveVideo()">Publish lesson</button><div id="adminVideos"></div></div></section>
+<div class="card"><h3>Upload a video lesson</h3><div class="field"><label for="vSub">Subject</label><select id="vSub"><option>Use of English</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option><option>Government</option><option>Literature</option><option>CRS</option><option>IRS</option><option>Commerce</option><option>Accounting</option><option>Geography</option><option>Agricultural Science</option><option>History</option></select></div><div class="field"><label for="vTop">Topic</label><input id="vTop" type="text" ></div><div class="field"><label for="vName">Lesson title</label><input id="vName" type="text" ></div><div class="field"><label for="vDesc">Description</label><input id="vDesc" type="text" ></div><div class="field"><label for="vFile">Video file</label><input id="vFile" type="file" accept="video/*"></div><div class="field"><label for="vUrl">Or a video link</label><input id="vUrl" type="url" placeholder="https://…/lesson.mp4"></div><div class="field"><label for="vMat">Lesson material (optional)</label><input id="vMat" type="file" ></div><button class="btn-primary" onclick="saveVideo()">Publish lesson</button><div id="adminVideos"></div></div></section>
 
   </main>
 
@@ -681,7 +681,7 @@ function esc(s='') {
 }
 
 /* ===== ACCOUNTS, BANK, VIDEOS (stored on this device) ===== */
-const SUBJECTS = ['Use of English', 'Mathematics', 'Physics', 'Chemistry', 'Biology', 'Economics', 'Government', 'Literature', 'CRS', 'IRS'];
+const SUBJECTS = ['Use of English', 'Mathematics', 'Physics', 'Chemistry', 'Biology', 'Economics', 'Government', 'Literature', 'CRS', 'IRS', 'Commerce', 'Accounting', 'Geography', 'Agricultural Science', 'History'];
 const $ = id => document.getElementById(id);
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e) { alert('Could not save. Device storage may be full.'); return false; } };
@@ -723,7 +723,7 @@ async function register() {
   const salt = uid();
   users[phone] = { phone, salt, hash: await hash($('rPass').value, salt), photo, name:v('rName'), email:v('rEmail'), gender:v('rGender'), dob:v('rDob'), state:v('rState'), lga:v('rLga'), institution:v('rInst'), course:v('rCourse'), jamb:v('rJamb') };
   if (!write('cok_users', users)) return;
-  $('authReg').querySelectorAll('input,select').forEach(e => e.value = '');
+  $('authReg').querySelectorAll('input').forEach(e => e.value = '');
   startApp(users[phone]);
 }
 async function login() {
@@ -784,11 +784,12 @@ function renderBank() {
     `<div class="row"><b>${esc(q.subject)}, ${esc(q.topic)}</b><br>${esc(q.text)} (Answer ${q.answer})<br><button class="btn-light" onclick="editQ('${q.id}')">Edit</button><button class="btn-danger" onclick="deleteQ('${q.id}')">Delete</button></div>`).join('');
 }
 function parseQuestions(raw) {
-  let cls = '', department = '', subject = '', topic = 'General', q = null, last = null; const all = [];
-  const fresh = text => { q = {id:uid(), class:cls, department, subject, topic, text:text.replace(/^\d+\s*[.)]\s*/, ''), options:{}, answer:'', explanation:''}; all.push(q); last = 'text'; };
+  let exam = 'JAMB UTME', cls = '', department = '', subject = '', topic = 'General', q = null, last = null; const all = [];
+  const fresh = text => { q = {id:uid(), exam, class:cls, department, subject, topic, text:text.replace(/^\d+\s*[.)]\s*/, ''), options:{}, answer:'', explanation:''}; all.push(q); last = 'text'; };
   for (const line of raw.split(/\r?\n/).map(x => x.trim()).filter(Boolean)) {
     let m;
     if (/^-{3,}$|^—+$/.test(line)) { q = null; last = null; }
+    else if (m = line.match(/^exam\s*:\s*(\w+)/i)) { const w = m[1].toUpperCase(); exam = w === 'WAEC' ? 'WAEC SSCE' : w === 'NECO' ? 'NECO SSCE' : w === 'POST' ? 'Post-UTME' : 'JAMB UTME'; q = null; }
     else if (m = line.match(/^class\s*:\s*(.*)/i)) { cls = m[1]; q = null; }
     else if (m = line.match(/^department\s*:\s*(.*)/i)) { department = m[1]; q = null; }
     else if (m = line.match(/^subject\s*:\s*(.*)/i)) {
@@ -812,8 +813,8 @@ function parseQuestions(raw) {
 function importText(raw) {
   if (!isAdmin) return false;
   const {good, skipped} = parseQuestions(raw);
-  const seen = new Set(bank.map(q => q.subject + '|' + q.text));
-  const add = good.filter(q => !seen.has(q.subject + '|' + q.text) && seen.add(q.subject + '|' + q.text));
+  const seen = new Set(bank.map(q => (q.exam || 'JAMB UTME') + q.subject + '|' + q.text));
+  const add = good.filter(q => !seen.has((q.exam || 'JAMB UTME') + q.subject + '|' + q.text) && seen.add((q.exam || 'JAMB UTME') + q.subject + '|' + q.text));
   if (!add.length) { alert(`Nothing new to add. ${good.length - add.length} duplicate(s), ${skipped} incomplete.`); return false; }
   if (!confirm(`Add ${add.length} question(s)? Skipping ${good.length - add.length} duplicate(s) and ${skipped} incomplete.`)) return false;
   const next = [...bank, ...add]; if (!write('cok_bank', next)) return false;
@@ -915,7 +916,7 @@ function beginExam(type, subject, questions, mins, area) {
 function startUTME() {
   const picks = ['u2','u3','u4'].map(i => $(i).value);
   if (new Set(picks).size < 3) return alert('Choose three different subjects.');
-  const parts = ['Use of English', ...picks].map((s,i) => ({s, need: i ? 40 : 60, list: getQuestions(s, i ? 40 : 60)}));
+  const parts = ['Use of English', ...picks].map((s,i) => ({s, need: i ? 40 : 60, list: getQuestions(s, i ? 40 : 60, '', 'JAMB UTME')}));
   const short = parts.filter(p => p.list.length < p.need).map(p => `${p.s}: ${p.list.length} of ${p.need}`);
   const all = parts.flatMap(p => p.list);
   if (!all.length) return alert('No questions for these subjects yet.');
@@ -1337,6 +1338,9 @@ function clearProgress() {
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+if (!window.firebase || !firebase.firestore) { register = login = adminLogin = () => alert("Online service did not load. Check your internet, then refresh the page."); }
+</script>
+<script>
 /* ===== FIREBASE (replaces the device-only logins and storage) ===== */
 firebase.initializeApp({apiKey:'AIzaSyClXhH-gPJpWiPYg90E92gH5t2nJ9fdU2Q', authDomain:'cok-smart-learn.firebaseapp.com', projectId:'cok-smart-learn', storageBucket:'cok-smart-learn.firebasestorage.app', messagingSenderId:'100545821915', appId:'1:100545821915:web:9c721cf65cb0aa7a3c60fe'});
 const auth = firebase.auth(), fs = firebase.firestore();
@@ -1396,7 +1400,8 @@ register = () => once(async () => {
   if ($('rPass').value.length < 6 || $('rPass').value !== $('rPass2').value) return alert('Passwords must match and have at least 6 characters.');
   if (!$('rPhoto').files[0]) return alert('Add a passport photograph.');
   const photo = await shrink($('rPhoto').files[0]);
-  const profile = {phone, photo, name:v('rName'), email:v('rEmail'), gender:v('rGender'), dob:v('rDob'), state:v('rState'), lga:v('rLga'), institution:v('rInst'), course:v('rCourse'), jamb:v('rJamb')};
+  const profile = {phone, photo, name:v('rName'), email:v('rEmail'), gender:v('rGender'), dob:v('rDob'), state:v('rState'), lga:v('rLga'), institution:v('rInst'), course:v('rCourse'), jamb:v('rJamb'), department:v('rDept'), subjects:['rs2','rs3','rs4'].map(v)};
+  if (new Set(profile.subjects).size < 3) return alert('Choose three different subjects.');
   const {user:account} = await auth.createUserWithEmailAndPassword(studentEmail(phone), $('rPass').value);
   try { await fs.doc('users/' + account.uid).set(profile); } catch(e) { await account.delete(); throw e; }
   $('authReg').querySelectorAll('input,select').forEach(e => e.value = '');
@@ -1416,8 +1421,89 @@ adminLogin = () => once(async () => {
 const localLogout = logout;
 logout = async () => { await flush(); localLogout(); await auth.signOut(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
-$('aPass').closest('.field').insertAdjacentHTML('beforebegin', '<div class="field"><label for="aEmail">Admin email</label><input id="aEmail" type="email"></div>');
 authView = id => { ['authLogin','authReg','authAdmin'].forEach(x => $(x).hidden = x !== id); $('adminNote').textContent = 'For COK administrators only.'; };
+</script>
+<script>
+/* ===== DEPARTMENTS, SYLLABUS TOPICS, EXAM TYPES ===== */
+const SYL = Object.fromEntries(Object.entries({
+'Use of English':'Comprehension|Summary|Lexis and Structure|Synonyms|Antonyms|Idioms|Sentence Interpretation|Oral Forms|Vowels|Consonants|Stress and Intonation|Recommended Text',
+'Mathematics':'Number Bases|Fractions and Percentages|Indices, Logarithms and Surds|Sets|Polynomials|Variation|Inequalities|Progressions|Binary Operations|Matrices and Determinants|Geometry and Trigonometry|Coordinate Geometry|Mensuration|Differentiation|Integration|Statistics|Permutation and Combination|Probability',
+'Physics':'Measurements and Units|Scalars and Vectors|Motion|Gravitational Field|Equilibrium of Forces|Work, Energy and Power|Friction|Machines|Elasticity|Pressure|Liquids at Rest|Temperature and Thermometry|Thermal Expansion|Gas Laws|Quantity of Heat|Change of State|Waves|Sound|Light and Optics|Electrostatics|Capacitors|Electric Cells|Current Electricity|Magnetism|Electromagnetic Induction|Modern Physics|Electronics',
+'Chemistry':'Separation of Mixtures|Chemical Combination|Kinetic Theory and Gas Laws|Atomic Structure and Bonding|Air|Water|Solubility|Environmental Pollution|Acids, Bases and Salts|Oxidation and Reduction|Electrolysis|Energy Changes|Rates of Reaction|Chemical Equilibrium|Non-metals and Their Compounds|Metals and Their Compounds|Organic Compounds|Chemistry and Industry',
+'Biology':'Living Organisms|Classification|Cell Structure and Functions|Nutrition|Transport|Respiration|Excretion|Support and Movement|Reproduction|Growth|Coordination and Control|Ecology|Heredity|Variation|Evolution',
+'Economics':'Basic Concepts|Economic Systems|Methods and Tools|Demand|Supply|Price Determination|Consumer Behaviour|Production|Cost and Revenue|Market Structures|National Income|Money and Inflation|Financial Institutions|Public Finance|Economic Development|International Trade|Population|Agriculture|Industry|Natural Resources',
+'Government':'Basic Concepts|Forms of Government|Arms of Government|Constitution|Democracy|Political Parties|Electoral Systems|Public Service|Pre-colonial Administration|Colonial Administration|Nationalism|Nigerian Constitutions|Federalism|Military Rule|Foreign Policy|International Organisations',
+'Literature':'Drama|Prose|Poetry|Literary Terms|Unseen Passages|African Set Texts|Non-African Set Texts',
+'CRS':'Creation and the Fall|Covenant|Leadership|Kings and Prophets|Life of Jesus|Early Church|Epistles|Christian Living',
+'IRS':'The Quran|Hadith|Tawhid|Ibadat|Sirah|Family Matters|Islamic Economics and Politics|Islamic History',
+'Commerce':'Occupation|Production|Trade|Home Trade|Foreign Trade|Business Units|Finance and Banking|Insurance|Transport|Communication|Warehousing|Advertising|Marketing|Consumer Protection',
+'Accounting':'Bookkeeping Principles|Ledger and Cash Book|Bank Reconciliation|Trial Balance|Final Accounts|Control Accounts|Incomplete Records|Non-profit Accounts|Departmental and Branch Accounts|Partnership|Company Accounts|Public Sector Accounting',
+'Geography':'Map Work|Practical Geography|Physical Geography|Environmental Resources|Human Geography|Geography of Nigeria|Regional Geography of Africa',
+'Agricultural Science':'General Agriculture|Agronomy|Soil Science|Animal Production|Fisheries and Forestry|Agricultural Economics|Extension|Farm Mechanisation',
+'History':'Sources of Nigerian History|Pre-colonial Societies|Trade and Contacts|Colonial Rule|Nationalism and Independence|Post-independence Nigeria|Africa and the Wider World'
+}).map(([k,v]) => [k, v.split('|')]));
+
+const M='Mathematics', P='Physics', C='Chemistry', B='Biology', E='Economics', G='Government', L='Literature', R='CRS', K='Commerce', A='Accounting';
+const DEPTS = {
+  Science: {'Medicine and Surgery':[B,C,P],'Nursing':[B,C,P],'Pharmacy':[B,C,P],'Medical Laboratory Science':[B,C,P],'Engineering':[M,P,C],'Computer Science':[M,P,C],'Architecture':[M,P,C],'Agriculture':[B,C,P],'Microbiology':[B,C,P],'Other science course':[M,P,C]},
+  Arts: {'Law':[L,G,R],'Mass Communication':[L,G,R],'English':[L,G,R],'History and International Studies':['History',G,L],'Theatre Arts':[L,G,R],'Religious Studies':[R,G,L],'Other arts course':[L,G,R]},
+  Commercial: {'Accounting':[M,E,A],'Business Administration':[M,E,K],'Banking and Finance':[M,E,K],'Economics':[M,E,G],'Marketing':[M,E,K],'Public Administration':[G,E,M],'Other commercial course':[M,E,G]}
+};
+const EXAMS = ['JAMB UTME','WAEC SSCE','NECO SSCE','Post-UTME'];
+const opts = a => a.map(x => `<option>${x}</option>`).join('');
+const fieldSelect = (label, id, items) => `<div class="field"><label for="${id}">${label}</label><select id="${id}">${opts(items)}</select></div>`;
+
+/* registration */
+$('rCourse').closest('.field').outerHTML = fieldSelect('Department','rDept',Object.keys(DEPTS)) + fieldSelect('Course','rCourse',[])
+  + '<p class="hint">Your subjects are Use of English plus these three. Check your institution’s requirement and change any if needed.</p>'
+  + [2,3,4].map(n => fieldSelect('Subject '+n,'rs'+n,SUBJECTS.slice(1))).join('');
+function syncCourse() { (DEPTS[$('rDept').value][$('rCourse').value] || []).forEach((s,i) => $('rs'+(i+2)).value = s); }
+function syncDept() { $('rCourse').innerHTML = opts(Object.keys(DEPTS[$('rDept').value])); syncCourse(); }
+$('rDept').onchange = syncDept; $('rCourse').onchange = syncCourse; syncDept();
+
+/* exam types and larger sessions */
+$('pracSubject').closest('.field').insertAdjacentHTML('beforebegin', fieldSelect('Examination','pracExam',EXAMS));
+$('mockSubject').closest('.field').insertAdjacentHTML('beforebegin', fieldSelect('Examination','mockExam',EXAMS));
+$('qSub').closest('.field').insertAdjacentHTML('beforebegin', fieldSelect('Examination','qExam',EXAMS));
+$('pracCount').innerHTML = $('mockCount').innerHTML = opts([10,20,40,60,80,100]);
+$('pracCount').value = 20; $('mockCount').value = 40;
+qFields.exam = 'qExam';
+$('qTop').setAttribute('list','topicList');
+$('qTop').insertAdjacentHTML('afterend','<datalist id="topicList"></datalist>');
+const fillTopicList = () => $('topicList').innerHTML = opts(SYL[$('qSub').value] || []);
+$('qSub').addEventListener('change', fillTopicList); fillTopicList();
+
+const examOf = q => q.exam || 'JAMB UTME';
+const same = (a,b) => String(a).toLowerCase() === String(b).toLowerCase();
+getQuestions = (subject, count, topic, exam) => {
+  exam = exam || $(document.querySelector('.bottom-nav button.active')?.dataset.page === 'mock' ? 'mockExam' : 'pracExam').value;
+  return bank.filter(q => q.subject === subject && examOf(q) === exam && (!topic || same(q.topic, topic))).sort(() => Math.random() - 0.5).slice(0, count);
+};
+fillPracTopics = () => {
+  const s = $('pracSubject').value, keep = $('pracTopic').value;
+  const list = bank.filter(q => q.subject === s && examOf(q) === $('pracExam').value);
+  const topics = [...(SYL[s] || [])];
+  list.forEach(q => { if (!topics.some(t => same(t, q.topic))) topics.push(q.topic); });
+  $('pracTopic').innerHTML = `<option value="">All topics (${list.length})</option>` + topics.map(t => `<option value="${esc(t)}">${esc(t)} (${list.filter(q => same(q.topic, t)).length})</option>`).join('');
+  if (topics.includes(keep)) $('pracTopic').value = keep;
+};
+$('pracSubject').onchange = $('pracExam').onchange = () => fillPracTopics();
+
+/* each student sees their own subjects */
+const baseStart = startApp;
+startApp = u => {
+  const mine = u.subjects ? ['Use of English', ...u.subjects] : SUBJECTS;
+  $('pracSubject').innerHTML = $('mockSubject').innerHTML = opts(mine);
+  baseStart(u);
+  if (u.subjects) u.subjects.forEach((s,i) => $('u'+(i+2)).value = s);
+  [...$('homeSubjects').children].forEach(c => c.hidden = !mine.includes(c.querySelector('b').textContent));
+};
+const baseHome = renderHome;
+renderHome = () => { baseHome(); if (user.subjects) [...$('homeSubjects').children].forEach(c => c.hidden = !['Use of English', ...user.subjects].includes(c.querySelector('b').textContent)); };
+
+/* syllabus list in E-Lesson */
+$('docList').insertAdjacentHTML('beforebegin','<div id="syllabus"></div>');
+$('eSub').addEventListener('change', () => { const t = SYL[$('eSub').value]; $('syllabus').innerHTML = t ? `<div class="row"><b>Syllabus topics</b><br>${t.join('<br>')}</div>` : ''; });
 </script>
 </body>
 </html>
