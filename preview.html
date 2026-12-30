@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1c3a">
+<title>COK SMART LEARN | JAMB Prep</title>
+<style>
+:root {
+  --navy: #0f1c3a;
+  --navy2: #1a2d55;
+  --gold: #d4af57;
+  --gold-soft: #f5e9c9;
+  --bg: #f3f5fa;
+  --card: #ffffff;
+  --ink: #152238;
+  --muted: #6b7a94;
+  --line: #e2e8f2;
+  --green: #0f8a5f;
+  --red: #c0392b;
+  --radius: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+}
+button, input, select { font: inherit; }
+button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 18px;
+  font-weight: 700;
+  transition: .18s;
+}
+button:active { transform: scale(.98); }
+.btn-primary { background: var(--navy); color: #fff; }
+.btn-gold { background: var(--gold); color: var(--navy); }
+.btn-light { background: #e8eef8; color: var(--navy); }
+.btn-outline { background: #fff; border: 1px solid var(--line); color: var(--navy); }
+.btn-danger { background: #fdeeee; color: var(--red); }
+
+/* ===== LOGIN ===== */
+.login-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #0c1730 0%, #1a315e 100%);
+  padding: 20px;
+}
+.login-card {
+  background: #fff;
+  width: min(420px, 100%);
+  border-radius: 24px;
+  padding: 32px 28px;
+  box-shadow: 0 30px 80px rgba(0,0,0,.35);
+}
+.login-logo {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 16px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2px solid var(--gold);
+  background: #fff;
+}
+.login-logo img { width: 100%; height: 100%; object-fit: contain; }
+.login-card h1 { text-align: center; font-size: 22px; color: var(--navy); margin-bottom: 4px; }
+.login-card .tag { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 12px; font-weight: 700; color: #536078; margin-bottom: 6px; }
+.field input, .field select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #d6dee9;
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+}
+.field input:focus, .field select:focus { border-color: #8da6ce; box-shadow: 0 0 0 3px rgba(53,105,183,.12); }
+.login-card .btn-primary { width: 100%; margin-top: 8px; padding: 14px; font-size: 15px; }
+.login-note { font-size: 11px; color: var(--muted); text-align: center; margin-top: 16px; line-height: 1.5; }
+
+/* ===== APP SHELL ===== */
+.app { display: none; min-height: 100vh; flex-direction: column; }
+.app.show { display: flex; }
+
+.topbar {
+  background: var(--navy);
+  color: #fff;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.topbar-brand { display: flex; align-items: center; gap: 10px; }
+.topbar-brand img {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  border: 1.5px solid var(--gold);
+  background: #fff;
+  object-fit: contain;
+}
+.topbar-brand strong { font-size: 14px; letter-spacing: .3px; display: block; }
+.topbar-brand small { font-size: 10px; color: #a8b8d4; }
+.topbar-user { display: flex; align-items: center; gap: 10px; }
+.avatar {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: var(--gold-soft);
+  color: var(--navy);
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 13px;
+}
+
+.content { flex: 1; padding: 20px 16px 90px; max-width: 900px; margin: 0 auto; width: 100%; }
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: #fff;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+  z-index: 30;
+  box-shadow: 0 -4px 20px rgba(15,28,58,.06);
+}
+.bottom-nav button {
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 6px 2px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.bottom-nav button .ico { font-size: 18px; }
+.bottom-nav button.active { color: var(--navy); background: #eef2fa; }
+
+/* ===== CARDS & UI ===== */
+.hero {
+  background: linear-gradient(120deg, #0f1c3a, #243e72);
+  border-radius: 20px;
+  padding: 24px 22px;
+  color: #fff;
+  margin-bottom: 18px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::after {
+  content: "JAMB";
+  position: absolute;
+  right: 12px; top: -10px;
+  font-size: 72px;
+  font-weight: 900;
+  color: rgba(255,255,255,.05);
+  pointer-events: none;
+}
+.hero .eyebrow { font-size: 10px; letter-spacing: 1.5px; color: var(--gold); font-weight: 800; }
+.hero h1 { font-size: 24px; margin: 8px 0 6px; letter-spacing: -.4px; }
+.hero p { font-size: 13px; color: #c5d0e6; line-height: 1.5; max-width: 320px; }
+.hero-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.stat {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+}
+.stat small { font-size: 11px; color: var(--muted); display: block; }
+.stat strong { font-size: 26px; color: var(--navy); display: block; margin: 4px 0 2px; }
+
+.section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.section-title h2 { font-size: 16px; }
+.section-title a, .section-title button {
+  font-size: 12px;
+  color: var(--navy);
+  background: none;
+  padding: 0;
+  font-weight: 700;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 14px;
+}
+
+.subject-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.subject-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  text-align: left;
+  transition: .15s;
+}
+.subject-card:hover { border-color: #b8c9e6; box-shadow: 0 4px 14px rgba(15,28,58,.06); }
+.subject-card .icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: var(--gold-soft);
+  color: var(--navy);
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.subject-card b { font-size: 13px; display: block; }
+.subject-card span { font-size: 11px; color: var(--muted); }
+
+.progress-bar {
+  height: 8px;
+  background: #e8eef8;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.progress-bar > div {
+  height: 100%;
+  background: linear-gradient(90deg, var(--navy), var(--gold));
+  border-radius: 6px;
+}
+
+.plan-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.plan-item:last-child { border-bottom: 0; }
+
+/* ===== EXAM SCREEN ===== */
+.exam-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.timer {
+  background: var(--gold-soft);
+  color: var(--navy);
+  font-weight: 900;
+  font-size: 18px;
+  padding: 8px 14px;
+  border-radius: 10px;
+}
+.q-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.q-nav button {
+  width: 34px; height: 34px;
+  padding: 0;
+  font-size: 12px;
+  border-radius: 8px;
+  background: #e8eef8;
+  color: var(--navy);
+}
+.q-nav button.answered { background: var(--navy); color: #fff; }
+.q-nav button.flagged { background: #fff4e5; color: #8a6a1a; }
+.q-nav button.current { outline: 2px solid var(--gold); outline-offset: 1px; }
+
+.q-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 14px;
+}
+.q-card .meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.option {
+  display: block;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 8px 0;
+  font-size: 13px;
+  cursor: pointer;
+  transition: .12s;
+}
+.option:has(input:checked) {
+  border-color: var(--gold);
+  background: #fffaf0;
+}
+.option input { margin-right: 8px; }
+
+.exam-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.exam-actions .btn-primary { margin-left: auto; }
+
+/* ===== RESULTS ===== */
+.score-big {
+  text-align: center;
+  padding: 24px 10px;
+}
+.score-big h1 {
+  font-size: 56px;
+  color: var(--navy);
+  margin: 8px 0;
+}
+.review-item {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+.review-item .status-ok { color: var(--green); font-weight: 800; }
+.review-item .status-bad { color: var(--red); font-weight: 800; }
+
+/* ===== HIDDEN / UTILS ===== */
+.page { display: none; }
+.page.show { display: block; }
+.hidden { display: none !important; }
+.empty { text-align: center; color: var(--muted); padding: 28px 12px; font-size: 13px; }
+.badge {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: #eaf6f0;
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+@media (min-width: 700px) {
+  .stats { grid-template-columns: repeat(4, 1fr); }
+  .subject-grid { grid-template-columns: repeat(3, 1fr); }
+  .content { padding: 28px 24px 100px; }
+}
+[hidden]{display:none!important}
+.login-card button{width:100%;margin-top:8px}
+.bottom-nav{display:flex!important}.bottom-nav button{flex:1;min-width:0}
+.card h3{font-size:15px;margin-bottom:10px}
+.field input,.field select{width:100%}
+.hint,pre{font-size:12px;color:var(--muted);margin-bottom:10px;white-space:pre-wrap}
+video{width:100%;border-radius:12px;background:#000}
+.row{padding:10px 0;border-top:1px solid var(--line);font-size:13px}.row button{padding:6px 10px;font-size:12px;margin:6px 6px 0 0}
+.avatar{overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}
+textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px}
+.modal{position:fixed;inset:0;z-index:50;background:#0f1c3acc;display:grid;place-items:center;padding:20px;overflow:auto}
+.modal .card{max-width:400px;text-align:center}.modal p{margin:10px 0;font-size:14px;white-space:pre-line}
+.bottom-nav button{font-size:10px;padding-left:1px;padding-right:1px}
+#calcBtn{position:fixed;right:12px;bottom:80px;z-index:30;padding:9px 12px;font-size:12px}
+#calc{position:fixed;right:12px;bottom:128px;z-index:30;width:min(300px,calc(100% - 24px));max-height:65vh;overflow:auto;box-shadow:0 10px 40px #0005}
+#cOut{width:100%;text-align:right;font-size:20px;padding:10px;margin-bottom:8px}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.keys button{padding:10px 0}
+#calcBtn{display:none}#calc{top:70px;bottom:auto}
+#menu{position:fixed;top:64px;right:10px;z-index:40;width:240px;max-height:75vh;overflow:auto;box-shadow:0 10px 40px #0005}
+#menu button{width:100%;margin-bottom:6px;text-align:left}
+#menuBtn{margin-right:6px;padding:7px 10px;font-size:12px;border-radius:10px;border:1px solid #ffffff40;background:transparent;color:#fff}
+[id$="AreaSlot"] #calc{position:static;width:100%;max-height:none;margin-bottom:10px;box-shadow:none}
+[id$="AreaSlot"] .keys button{padding:7px 0}
+.cok{white-space:pre-line;text-align:center;font-size:13px;margin-top:14px}
+#tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#tiles button{min-height:74px;margin:0;font-weight:700;font-size:14px;color:inherit;cursor:pointer}
+#tileBack{margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-screen" id="loginScreen"><div class="login-card">
+<div class="login-logo"><img src="cok-logo.jpg" alt="COK"></div><h1>COK SMART LEARN</h1><p class="tag">JAMB preparation · design preview</p>
+<div id="authLogin"><div class="field"><label for="liPhone">Phone number</label><input id="liPhone" type="tel" ></div><div class="field"><label for="liPass">Password</label><input id="liPass" type="password" ></div>
+<button class="btn-primary" onclick="login()">Log in</button>
+<button class="btn-light" onclick="authView('authReg')">Register as a new student</button>
+<button class="btn-outline" onclick="authView('authAdmin')">Administrator login</button></div>
+<div id="authReg" hidden><div class="field"><label for="rName">Full name</label><input id="rName" type="text" ></div><div class="field"><label for="rPhone">Phone number</label><input id="rPhone" type="tel" placeholder="08012345678"></div><div class="field"><label for="rEmail">Email (optional)</label><input id="rEmail" type="email" ></div><div class="field"><label for="rGender">Gender</label><select id="rGender"><option value="">Select</option><option>Female</option><option>Male</option></select></div><div class="field"><label for="rDob">Date of birth</label><input id="rDob" type="date" ></div><div class="field"><label for="rState">State</label><select id="rState"><option value="">Select</option><option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option><option>Anambra</option><option>Bauchi</option><option>Bayelsa</option><option>Benue</option><option>Borno</option><option>Cross River</option><option>Delta</option><option>Ebonyi</option><option>Edo</option><option>Ekiti</option><option>Enugu</option><option>FCT</option><option>Gombe</option><option>Imo</option><option>Jigawa</option><option>Kaduna</option><option>Kano</option><option>Katsina</option><option>Kebbi</option><option>Kogi</option><option>Kwara</option><option>Lagos</option><option>Nasarawa</option><option>Niger</option><option>Ogun</option><option>Ondo</option><option>Osun</option><option>Oyo</option><option>Plateau</option><option>Rivers</option><option>Sokoto</option><option>Taraba</option><option>Yobe</option><option>Zamfara</option></select></div><div class="field"><label for="rLga">LGA</label><input id="rLga" type="text" ></div><div class="field"><label for="rInst">Target institution</label><input id="rInst" type="text" ></div><div class="field"><label for="rCourse">Intended course</label><input id="rCourse" type="text" ></div><div class="field"><label for="rJamb">JAMB registration number (optional)</label><input id="rJamb" type="text" ></div><div class="field"><label for="rPhoto">Passport photograph</label><input id="rPhoto" type="file" accept="image/*"></div><div class="field"><label for="rPass">Password (at least 6 characters)</label><input id="rPass" type="password" ></div><div class="field"><label for="rPass2">Confirm password</label><input id="rPass2" type="password" ></div>
+<button class="btn-primary" onclick="register()">Create account</button><button class="btn-outline" onclick="authView('authLogin')">Back to log in</button></div>
+<div id="authAdmin" hidden><p class="login-note" id="adminNote"></p><div class="field"><label for="aEmail">Admin email</label><input id="aEmail" type="email"></div><div class="field"><label for="aPass">Admin password</label><input id="aPass" type="password" ></div>
+<button class="btn-primary" onclick="adminLogin()">Continue</button><button class="btn-outline" onclick="authView('authLogin')">Back</button></div>
+</div></div>
+
+<!-- APP -->
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="topbar-brand">
+      <img src="cok-logo.jpg" alt="COK">
+      <div>
+        <strong>COK SMART LEARN</strong>
+        <small>JAMB Prep</small>
+      </div>
+    </div>
+    <div class="topbar-user">
+      <div class="avatar" id="avatar">JC</div>
+      <button class="btn-outline" style="padding:7px 12px;font-size:12px;color:#fff;border-color:#ffffff40;background:transparent" onclick="logout()">Exit</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <!-- DASHBOARD -->
+    <section id="page-home" class="page show">
+      <div class="hero">
+        <div class="eyebrow">CIRCLE OF KNOWLEDGE</div>
+        <h1 id="greet">Ready for JAMB?</h1>
+        <p>Practise daily, take timed mocks, and track your weak subjects.</p>
+        <div class="hero-actions">
+          <button class="btn-gold" onclick="showPage('practice')">Start Practice</button>
+          <button class="btn-outline" style="background:transparent;color:#fff;border-color:#ffffff50" onclick="showPage('mock')">Timed Mock</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><small>Streak</small><strong id="statStreak">0</strong><small>days</small></div>
+        <div class="stat"><small>Attempts</small><strong id="statAttempts">0</strong><small>sessions</small></div>
+        <div class="stat"><small>Avg Score</small><strong id="statAvg">—</strong><small>overall</small></div>
+        <div class="stat"><small>Questions</small><strong id="statQuestions">0</strong><small>answered</small></div>
+      </div>
+
+      <div class="section-title">
+        <h2>Today's Plan</h2>
+        <button onclick="showPage('progress')">See all</button>
+      </div>
+      <div class="card" id="todayPlan">
+        <div class="empty">Complete a practice to unlock your daily plan.</div>
+      </div>
+
+      <div class="section-title" style="margin-top:18px">
+        <h2>Subjects</h2>
+        <button onclick="showPage('practice')">All subjects</button>
+      </div>
+      <div class="subject-grid" id="homeSubjects"></div>
+    </section>
+
+    <!-- PRACTICE -->
+    <section id="page-practice" class="page">
+      <div class="section-title">
+        <h2>Practice Mode</h2>
+      </div>
+      <div class="card">
+        <div class="field">
+          <label>Subject</label>
+          <select id="pracSubject">
+            <option>Use of English</option>
+            <option>Mathematics</option>
+            <option>Physics</option>
+            <option>Chemistry</option>
+            <option>Biology</option>
+            <option>Economics</option>
+            <option>Government</option>
+            <option>Literature</option>
+            <option>CRS</option>
+            <option>IRS</option><option>Commerce</option><option>Accounting</option><option>Geography</option><option>Agricultural Science</option><option>History</option>
+          </select>
+        </div>
+        <div class="field"><label for="pracTopic">Topic</label><select id="pracTopic"></select></div>
+        <div class="field">
+          <label>Number of questions (up to)</label>
+          <select id="pracCount">
+            <option>10</option>
+            <option>15</option>
+            <option selected>20</option>
+            <option>30</option>
+            <option>40</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Mode</label>
+          <select id="pracMode">
+            <option value="practice">Practice (instant feedback)</option>
+            <option value="test">Test (no feedback until end)</option>
+          </select>
+        </div>
+        <button class="btn-primary" style="width:100%" onclick="startPractice()">Start practice →</button>
+      </div>
+      <div id="practiceArea"></div>
+    </section>
+
+    <!-- MOCK -->
+    <section id="page-mock" class="page">
+      <div class="section-title">
+        <h2>Timed Mock Exam</h2>
+      </div>
+      <div class="card">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.5">
+          Simulate a real JAMB session. Choose one subject or a full multi-subject paper.
+        </p>
+        <div class="field">
+          <label>Subject</label>
+          <select id="mockSubject">
+            <option>Use of English</option>
+            <option>Mathematics</option>
+            <option>Physics</option>
+            <option>Chemistry</option>
+            <option>Biology</option>
+            <option>Economics</option>
+            <option>Government</option>
+            <option>Literature</option>
+            <option>CRS</option>
+            <option>IRS</option><option>Commerce</option><option>Accounting</option><option>Geography</option><option>Agricultural Science</option><option>History</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Questions</label>
+          <select id="mockCount">
+            <option>20</option>
+            <option selected>40</option>
+            <option>60</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Duration (minutes)</label>
+          <select id="mockMins">
+            <option>20</option>
+            <option selected>40</option>
+            <option>60</option>
+            <option>90</option>
+          </select>
+        </div>
+        <button class="btn-gold" style="width:100%" onclick="startMock()">Start timed mock →</button>
+      </div>
+      <div class="card"><h3>Full UTME mock</h3><p class="hint">Use of English (60) and three other subjects (40 each), 2 hours.</p><div class="field"><label for="u2">Subject 2</label><select id="u2"><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option><option>Government</option><option>Literature</option><option>CRS</option><option>IRS</option><option>Commerce</option><option>Accounting</option><option>Geography</option><option>Agricultural Science</option><option>History</option></select></div><div class="field"><label for="u3">Subject 3</label><select id="u3"><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option><option>Government</option><option>Literature</option><option>CRS</option><option>IRS</option><option>Commerce</option><option>Accounting</option><option>Geography</option><option>Agricultural Science</option><option>History</option></select></div><div class="field"><label for="u4">Subject 4</label><select id="u4"><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option><option>Government</option><option>Literature</option><option>CRS</option><option>IRS</option><option>Commerce</option><option>Accounting</option><option>Geography</option><option>Agricultural Science</option><option>History</option></select></div><button class="btn-primary" onclick="startUTME()">Start full mock</button></div>
+      <div id="mockArea"></div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section id="page-progress" class="page">
+      <div class="section-title">
+        <h2>Study Plan & Progress</h2>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Streak</small><strong id="pStreak">0</strong><small>days</small></div>
+        <div class="stat"><small>Attempts</small><strong id="pAttempts">0</strong><small>sessions</small></div>
+        <div class="stat"><small>Avg Score</small><strong id="pAvg">—</strong><small>overall</small></div>
+        <div class="stat"><small>Answered</small><strong id="pQuestions">0</strong><small>questions</small></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:14px;margin-bottom:10px">Subject Performance</h3>
+        <div id="subjectBars"></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:14px;margin-bottom:10px">Recommended next</h3>
+        <div id="recommendations"></div>
+      </div>
+    <div class="card"><h3>Revision list</h3><p class="hint" id="revCount"></p><button class="btn-primary" onclick="startRevision()">Practise these questions</button></div>
+      <div class="card"><button class="btn-outline" onclick="exportResults()">Download my results</button> <button class="btn-danger" onclick="clearProgress()">Reset progress</button></div>
+    </section>
+
+    <section id="page-video" class="page"><div class="section-title"><h2>Video Class</h2></div>
+<div class="card"><div class="field"><label for="vfSub">Subject</label><select id="vfSub"></select></div><div class="field"><label for="vfTop">Topic</label><select id="vfTop"></select></div></div><div id="player"></div><div id="videoList"></div></section>
+
+<section id="page-elesson" class="page"><div class="section-title"><h2>E-Lesson</h2></div>
+<button class="btn-gold" style="width:100%;margin-bottom:12px" onclick="showPage('formula')">Open formula collection</button>
+<div class="card"><div class="field"><label for="eSub">Subject</label><select id="eSub"><option value="">All subjects</option><option>Use of English</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option><option>Government</option><option>Literature</option><option>CRS</option><option>IRS</option><option>Commerce</option><option>Accounting</option><option>Geography</option><option>Agricultural Science</option><option>History</option></select></div><div id="docList"></div></div></section>
+
+<section id="page-formula" class="page"><div class="section-title"><h2>Formula collection</h2><button onclick="showPage('elesson')">Back to E-Lesson</button></div>
+<div class="card"><div class="field"><label for="fSub">Subject</label><select id="fSub"><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Economics</option></select></div><div class="field"><label for="fFind">Search formulas</label><input id="fFind" type="text" ></div><div id="formulaList"></div></div></section>
+
+<section id="page-admin" class="page"><div class="section-title"><h2>Administrator</h2></div>
+<div class="card"><h3 id="qTitle">Add a question</h3><div class="field"><label for="qSub">Subject</label><select id="qSub"><option>Use of English</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option><option>Government</option><option>Literature</option><option>CRS</option><option>IRS</option><option>Commerce</option><option>Accounting</option><option>Geography</option><option>Agricultural Science</option><option>History</option></select></div><div class="field"><label for="qTop">Topic</label><input id="qTop" type="text" ></div><div class="field"><label for="qText">Question</label><input id="qText" type="text" ></div><div class="field"><label for="qA">Option A</label><input id="qA" type="text" ></div><div class="field"><label for="qB">Option B</label><input id="qB" type="text" ></div><div class="field"><label for="qC">Option C</label><input id="qC" type="text" ></div><div class="field"><label for="qD">Option D</label><input id="qD" type="text" ></div><div class="field"><label for="qAns">Correct answer</label><select id="qAns"><option>A</option><option>B</option><option>C</option><option>D</option></select></div><div class="field"><label for="qExp">Explanation</label><input id="qExp" type="text" ></div>
+<button class="btn-primary" onclick="saveQ()">Save question</button> <button class="btn-outline" onclick="resetQ()">Clear</button></div>
+<div class="card"><h3>Bulk import questions</h3><p class="hint">Upload a .docx or .txt file, or paste the questions. Add a TOPIC line for topic-by-topic practice. Type the option letters yourself.</p>
+<pre>CLASS: JAMB candidate
+DEPARTMENT: Science
+SUBJECT: Physics
+TOPIC: Machines
+QUESTION: 1. Question text
+A: First option
+B: Second option
+C: Third option
+D: Fourth option
+ANSWER: C
+SOLUTION: Explanation
+---</pre><input type="file" accept=".docx,.txt" onchange="bulkUpload(this)">
+<div class="field"><label for="paste">Or paste here</label><textarea id="paste" rows="6"></textarea></div><button class="btn-primary" onclick="importPasted()">Import pasted questions</button></div>
+<div class="card"><h3>Welcome message and COK details</h3><div class="field"><label for="i_welcome">Welcome address</label><textarea id="i_welcome" rows="5"></textarea></div><div class="field"><label for="i_phone">Phone</label><input id="i_phone"></div><div class="field"><label for="i_email">Email</label><input id="i_email"></div><div class="field"><label for="i_address">Address</label><input id="i_address"></div><button class="btn-primary" onclick="saveInfo()">Save details</button></div>
+<div class="card"><h3>Question bank</h3><div class="field"><label for="bankSub">Filter by subject</label><select id="bankSub"><option value="">All subjects</option><option>Use of English</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option><option>Government</option><option>Literature</option><option>CRS</option><option>IRS</option><option>Commerce</option><option>Accounting</option><option>Geography</option><option>Agricultural Science</option><option>History</option></select></div><div class="field"><label for="bankFind">Search question or topic</label><input id="bankFind" type="text" ></div><div id="bankList"></div></div>
+<div class="card"><h3>Upload an e-lesson</h3><div class="field"><label for="dSub">Subject</label><select id="dSub"><option>Use of English</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option><option>Government</option><option>Literature</option><option>CRS</option><option>IRS</option><option>Commerce</option><option>Accounting</option><option>Geography</option><option>Agricultural Science</option><option>History</option></select></div><div class="field"><label for="dName">Title</label><input id="dName" type="text" ></div><div class="field"><label for="dFile">PDF or Word file</label><input id="dFile" type="file" accept=".pdf,.doc,.docx"></div><button class="btn-primary" onclick="saveDoc()">Publish e-lesson</button><div id="adminDocs"></div></div>
+<div class="card"><h3>Add a formula</h3><div class="field"><label for="nfSub">Subject</label><select id="nfSub"><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Economics</option></select></div><div class="field"><label for="nfName">Name</label><input id="nfName" type="text" ></div><div class="field"><label for="nfText">Formula</label><input id="nfText" type="text" ></div><button class="btn-primary" onclick="saveFormula()">Add formula</button></div>
+<div class="card"><h3>Upload a video lesson</h3><div class="field"><label for="vSub">Subject</label><select id="vSub"><option>Use of English</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option><option>Government</option><option>Literature</option><option>CRS</option><option>IRS</option><option>Commerce</option><option>Accounting</option><option>Geography</option><option>Agricultural Science</option><option>History</option></select></div><div class="field"><label for="vTop">Topic</label><input id="vTop" type="text" ></div><div class="field"><label for="vName">Lesson title</label><input id="vName" type="text" ></div><div class="field"><label for="vDesc">Description</label><input id="vDesc" type="text" ></div><div class="field"><label for="vFile">Video file</label><input id="vFile" type="file" accept="video/*"></div><div class="field"><label for="vUrl">Or a video link</label><input id="vUrl" type="url" placeholder="https://…/lesson.mp4"></div><div class="field"><label for="vMat">Lesson material (optional)</label><input id="vMat" type="file" ></div><button class="btn-primary" onclick="saveVideo()">Publish lesson</button><div id="adminVideos"></div></div></section>
+
+  </main>
+
+  <button id="calcBtn" class="btn-gold" onclick="$('calc').hidden=!$('calc').hidden">Calculator</button>
+  <div id="calc" class="card" hidden><input id="cOut" readonly aria-label="Calculator display"><div class="keys"><button class="btn-light" onclick="press('7')">7</button><button class="btn-light" onclick="press('8')">8</button><button class="btn-light" onclick="press('9')">9</button><button class="btn-light" onclick="press('÷')">÷</button><button class="btn-light" onclick="press('√(')">√</button><button class="btn-light" onclick="press('4')">4</button><button class="btn-light" onclick="press('5')">5</button><button class="btn-light" onclick="press('6')">6</button><button class="btn-light" onclick="press('×')">×</button><button class="btn-light" onclick="press('^')">^</button><button class="btn-light" onclick="press('1')">1</button><button class="btn-light" onclick="press('2')">2</button><button class="btn-light" onclick="press('3')">3</button><button class="btn-light" onclick="press('−')">−</button><button class="btn-light" onclick="press('π')">π</button><button class="btn-light" onclick="press('0')">0</button><button class="btn-light" onclick="press('.')">.</button><button class="btn-light" onclick="press('(')">(</button><button class="btn-light" onclick="press(')')">)</button><button class="btn-light" onclick="press('+')">+</button><button class="btn-light" onclick="press('sin(')">sin</button><button class="btn-light" onclick="press('cos(')">cos</button><button class="btn-light" onclick="press('tan(')">tan</button><button class="btn-light" onclick="press('log(')">log</button><button class="btn-light" onclick="press('ln(')">ln</button><button class="btn-danger" onclick="$('cOut').value=''">C</button><button class="btn-danger" onclick="$('cOut').value=$('cOut').value.slice(0,-1)">⌫</button><button class="btn-primary" onclick="solve()">=</button></div><p class="hint">Angles are in degrees.</p></div>
+  <nav class="bottom-nav">
+    <button class="active" data-page="home" onclick="showPage('home')"><span class="ico">⌂</span>Home</button>
+    <button data-page="practice" onclick="showPage('practice')"><span class="ico">✎</span>Practice</button>
+    <button data-page="mock" onclick="showPage('mock')"><span class="ico">⏱</span>Mock</button>
+    <button data-page="video" onclick="showPage('video')"><span class="ico">▶</span>Video Class</button>
+    <button data-page="elesson" onclick="showPage('elesson')"><span class="ico">📘</span>E-Lesson</button>
+    <button data-page="progress" onclick="showPage('progress')"><span class="ico">📈</span>Progress</button>
+    <button data-page="admin" id="adminTab" onclick="showPage('admin')" hidden><span class="ico">⚙</span>Admin</button>
+  </nav>
+</div>
+
+<div class="modal" id="welcome" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="wName"><img src="cok-logo.jpg" alt="COK" width="64">
+<h3 id="wName"></h3><p id="wText"></p><b>Circle of Knowledge Educational Consultancy</b><p>Empowering Minds. Shaping Futures.</p><p id="wContact"></p>
+<button class="btn-primary" onclick="$('welcome').hidden=true">Start learning</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script>
+/* ===== SAMPLE QUESTIONS (replace with your real past questions later) ===== */
+const SAMPLE = {
+  "Use of English": [
+    {text:"Choose the option that best completes the sentence: The principal, together with the teachers, _____ present.", options:{A:"was",B:"were",C:"are",D:"have been"}, answer:"A", explanation:"When 'together with' joins subjects, the verb agrees with the first subject (principal → was)."},
+    {text:"Which is the correct spelling?", options:{A:"Accomodation",B:"Acommodation",C:"Accommodation",D:"Acomodation"}, answer:"C", explanation:"Accommodation has double 'c' and double 'm'."},
+    {text:"Synonym of 'benevolent' is:", options:{A:"Cruel",B:"Kind",C:"Harsh",D:"Selfish"}, answer:"B", explanation:"Benevolent means kind and generous."},
+    {text:"The opposite of 'scarce' is:", options:{A:"Rare",B:"Plenty",C:"Abundant",D:"Little"}, answer:"C", explanation:"Scarce means in short supply; abundant is the opposite."},
+    {text:"Identify the figure of speech: 'He is as brave as a lion.'", options:{A:"Metaphor",B:"Simile",C:"Irony",D:"Hyperbole"}, answer:"B", explanation:"A simile uses 'as' or 'like' to compare."}
+  ],
+  "Mathematics": [
+    {text:"If 2x + 5 = 17, what is x?", options:{A:"5",B:"6",C:"7",D:"12"}, answer:"B", explanation:"2x = 12 → x = 6."},
+    {text:"The area of a circle with radius 7 cm is: (π = 22/7)", options:{A:"44 cm²",B:"154 cm²",C:"22 cm²",D:"49 cm²"}, answer:"B", explanation:"Area = πr² = 22/7 × 49 = 154."},
+    {text:"Simplify: 3/4 + 1/2", options:{A:"5/4",B:"1",C:"3/2",D:"5/6"}, answer:"A", explanation:"3/4 + 2/4 = 5/4."},
+    {text:"What is 15% of 200?", options:{A:"20",B:"25",C:"30",D:"35"}, answer:"C", explanation:"0.15 × 200 = 30."},
+    {text:"The LCM of 12 and 18 is:", options:{A:"6",B:"36",C:"72",D:"24"}, answer:"B", explanation:"LCM(12,18) = 36."}
+  ],
+  "Physics": [
+    {text:"SI unit of force is:", options:{A:"Joule",B:"Newton",C:"Watt",D:"Pascal"}, answer:"B", explanation:"Force is measured in Newtons (N)."},
+    {text:"Speed of light in vacuum is approximately:", options:{A:"3×10⁸ m/s",B:"3×10⁶ m/s",C:"3×10⁵ km/s",D:"Both A and C"}, answer:"D", explanation:"3×10⁸ m/s = 3×10⁵ km/s."},
+    {text:"Which is a vector quantity?", options:{A:"Mass",B:"Temperature",C:"Velocity",D:"Time"}, answer:"C", explanation:"Velocity has magnitude and direction."},
+    {text:"Ohm's law states that V =", options:{A:"IR",B:"I/R",C:"R/I",D:"I²R"}, answer:"A", explanation:"V = IR."},
+    {text:"The energy stored in a battery is mainly:", options:{A:"Kinetic",B:"Chemical",C:"Nuclear",D:"Sound"}, answer:"B", explanation:"Batteries store chemical energy."}
+  ],
+  "Chemistry": [
+    {text:"The chemical symbol for sodium is:", options:{A:"So",B:"Sd",C:"Na",D:"S"}, answer:"C", explanation:"Sodium is Na (from Latin natrium)."},
+    {text:"pH of a neutral solution is:", options:{A:"0",B:"7",C:"14",D:"1"}, answer:"B", explanation:"pH 7 is neutral."},
+    {text:"Which gas is produced when acid reacts with metal?", options:{A:"Oxygen",B:"Hydrogen",C:"Nitrogen",D:"Carbon dioxide"}, answer:"B", explanation:"Acid + metal → salt + hydrogen."},
+    {text:"Atomic number of carbon is:", options:{A:"6",B:"12",C:"8",D:"14"}, answer:"A", explanation:"Carbon has 6 protons."},
+    {text:"The most abundant gas in air is:", options:{A:"Oxygen",B:"Carbon dioxide",C:"Nitrogen",D:"Argon"}, answer:"C", explanation:"Nitrogen is about 78% of air."}
+  ],
+  "Biology": [
+    {text:"The powerhouse of the cell is the:", options:{A:"Nucleus",B:"Ribosome",C:"Mitochondrion",D:"Golgi body"}, answer:"C", explanation:"Mitochondria produce ATP."},
+    {text:"Photosynthesis occurs mainly in the:", options:{A:"Roots",B:"Stem",C:"Leaves",D:"Flowers"}, answer:"C", explanation:"Chloroplasts in leaves perform photosynthesis."},
+    {text:"Which blood group is the universal donor?", options:{A:"A",B:"B",C:"AB",D:"O"}, answer:"D", explanation:"Group O can donate to all."},
+    {text:"The basic unit of life is the:", options:{A:"Tissue",B:"Organ",C:"Cell",D:"System"}, answer:"C", explanation:"The cell is the basic structural unit."},
+    {text:"DNA stands for:", options:{A:"Deoxyribonucleic acid",B:"Diribonucleic acid",C:"Deoxyribose acid",D:"None"}, answer:"A", explanation:"Deoxyribonucleic acid."}
+  ]
+};
+
+/* ===== STATE ===== */
+const KEY = 'cok_jamb_student_v1';
+let user = {};
+let db = { attempts: [] };
+let exam = null;
+let timer = null;
+
+function save() {
+  write(KEY + '_' + user.phone, db);
+}
+
+function esc(s='') {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ===== ACCOUNTS, BANK, VIDEOS (stored on this device) ===== */
+const SUBJECTS = ['Use of English', 'Mathematics', 'Physics', 'Chemistry', 'Biology', 'Economics', 'Government', 'Literature', 'CRS', 'IRS', 'Commerce', 'Accounting', 'Geography', 'Agricultural Science', 'History'];
+const $ = id => document.getElementById(id);
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } };
+let write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e) { alert('Could not save. Device storage may be full.'); return false; } };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+let bank = read('cok_bank', null) || Object.entries(SAMPLE).flatMap(([subject, l]) => l.map(q => ({...q, subject, topic:'General', id:uid()})));
+let isAdmin = false, editing = null;
+if (!localStorage.getItem('cok_bank')) write('cok_bank', bank);
+
+async function hash(pw, salt) {
+  if (window.crypto?.subtle) {
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({name:'PBKDF2', hash:'SHA-256', salt:new TextEncoder().encode(salt), iterations:100000}, key, 256);
+    return Array.from(new Uint8Array(bits)).join('.');
+  }
+  let h = 5381; for (const c of salt + pw) h = (h * 33 + c.charCodeAt(0)) >>> 0; return 'w' + h;
+}
+function authView(id) {
+  ['authLogin','authReg','authAdmin'].forEach(x => $(x).hidden = x !== id);
+  if (id === 'authAdmin') $('adminNote').textContent = read('cok_admin', null) ? 'Enter the admin password.' : 'First time on this device: create the admin password.';
+}
+function shrink(file) {
+  return new Promise((ok, no) => {
+    const img = new Image();
+    img.onload = () => { const c = document.createElement('canvas'), r = Math.min(1, 240 / Math.max(img.width, img.height));
+      c.width = img.width * r; c.height = img.height * r; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src); ok(c.toDataURL('image/jpeg', .8)); };
+    img.onerror = no; img.src = URL.createObjectURL(file);
+  });
+}
+async function register() {
+  const v = id => $(id).value.trim(), phone = v('rPhone').replace(/\s/g,''), users = read('cok_users', {});
+  if (['rName','rGender','rDob','rState','rLga','rInst','rCourse'].some(i => !v(i))) return alert('Fill in all required fields.');
+  if (!/^(\+234|0)\d{10}$/.test(phone)) return alert('Enter a valid Nigerian phone number.');
+  if (users[phone]) return alert('This phone number is already registered.');
+  if (!$('rEmail').checkValidity()) return alert('Check the email address.');
+  if ($('rPass').value.length < 6 || $('rPass').value !== $('rPass2').value) return alert('Passwords must match and have at least 6 characters.');
+  if (!$('rPhoto').files[0]) return alert('Add a passport photograph.');
+  let photo; try { photo = await shrink($('rPhoto').files[0]); } catch(e) { return alert('That photo could not be read. Try a JPG or PNG.'); }
+  const salt = uid();
+  users[phone] = { phone, salt, hash: await hash($('rPass').value, salt), photo, name:v('rName'), email:v('rEmail'), gender:v('rGender'), dob:v('rDob'), state:v('rState'), lga:v('rLga'), institution:v('rInst'), course:v('rCourse'), jamb:v('rJamb') };
+  if (!write('cok_users', users)) return;
+  $('authReg').querySelectorAll('input').forEach(e => e.value = '');
+  startApp(users[phone]);
+}
+async function login() {
+  const u = read('cok_users', {})[$('liPhone').value.replace(/\s/g,'')];
+  if (!u || await hash($('liPass').value, u.salt) !== u.hash) return alert('Wrong phone number or password.');
+  startApp(u);
+}
+async function adminLogin() {
+  const pw = $('aPass').value, a = read('cok_admin', null);
+  if (!a) { if (pw.length < 8) return alert('Use at least 8 characters.'); const salt = uid(); if (!write('cok_admin', {salt, hash: await hash(pw, salt)})) return; }
+  else if (await hash(pw, a.salt) !== a.hash) return alert('Wrong password.');
+  isAdmin = true; startApp({name:'Administrator', phone:'admin'});
+}
+function startApp(u) {
+  user = u;
+  db = read(KEY + '_' + u.phone, {attempts:[], video:{}}); db.video ||= {};
+  ['liPass','aPass'].forEach(i => $(i).value = '');
+  $('loginScreen').style.display = 'none'; $('app').classList.add('show');
+  $('adminTab').hidden = !isAdmin;
+  $('avatar').innerHTML = u.photo ? `<img src="${u.photo}" alt="">` : 'AD';
+  $('greet').textContent = `Hi ${u.name.split(' ')[0]}, ready for JAMB?`;
+  showPage(isAdmin ? 'admin' : 'home');
+  if (!isAdmin) showWelcome();
+}
+function logout() {
+  if (timer) clearInterval(timer);
+  exam = null; isAdmin = false; user = {}; $('welcome').hidden = true; $('calc').hidden = true; $('cOut').value = '';
+  ['player','practiceArea','mockArea'].forEach(i => $(i).innerHTML = '');
+  $('adminTab').hidden = true; $('app').classList.remove('show'); $('loginScreen').style.display = 'grid'; authView('authLogin');
+}
+
+/* ===== QUESTION BANK ===== */
+const qFields = {text:'qText', topic:'qTop', subject:'qSub', answer:'qAns', explanation:'qExp'};
+function resetQ() { editing = null; ['qTop','qText','qA','qB','qC','qD','qExp'].forEach(i => $(i).value = ''); $('qTitle').textContent = 'Add a question'; }
+function saveQ() {
+  if (!isAdmin) return;
+  const q = {...bank.find(x => x.id === editing), id: editing || uid(), options:{}};
+  for (const k in qFields) q[k] = $(qFields[k]).value.trim();
+  for (const k of 'ABCD') q.options[k] = $('q'+k).value.trim();
+  if (!q.text || !q.topic || Object.values(q.options).some(x => !x)) return alert('Fill in the topic, question and all four options.');
+  const next = editing ? bank.map(x => x.id === editing ? q : x) : [...bank, q];
+  if (write('cok_bank', next)) { bank = next; resetQ(); renderBank(); }
+}
+function editQ(id) {
+  const q = bank.find(x => x.id === id); editing = id;
+  for (const k in qFields) $(qFields[k]).value = q[k] || '';
+  for (const k of 'ABCD') $('q'+k).value = q.options[k];
+  $('qTitle').textContent = 'Edit question'; $('qTitle').scrollIntoView();
+}
+function deleteQ(id) {
+  if (!isAdmin || !confirm('Delete this question?')) return;
+  const next = bank.filter(x => x.id !== id); if (write('cok_bank', next)) { bank = next; renderBank(); }
+}
+function renderBank() {
+  const s = $('bankSub').value, f = $('bankFind').value.toLowerCase();
+  const list = bank.filter(q => (!s || q.subject === s) && (q.text + ' ' + q.topic).toLowerCase().includes(f));
+  $('bankList').innerHTML = `<p class="hint">${list.length} question(s)${list.length > 50 ? ', showing 50. Search to narrow.' : ''}</p>` + list.slice(0,50).map(q =>
+    `<div class="row"><b>${esc(q.subject)}, ${esc(q.topic)}</b><br>${esc(q.text)} (Answer ${q.answer})<br><button class="btn-light" onclick="editQ('${q.id}')">Edit</button><button class="btn-danger" onclick="deleteQ('${q.id}')">Delete</button></div>`).join('');
+}
+function parseQuestions(raw) {
+  let exam = 'JAMB UTME', cls = '', department = '', subject = '', topic = 'General', q = null, last = null; const all = [];
+  const fresh = text => { q = {id:uid(), exam, class:cls, department, subject, topic, text:text.replace(/^\d+\s*[.)]\s*/, ''), options:{}, answer:'', explanation:''}; all.push(q); last = 'text'; };
+  for (const line of raw.split(/\r?\n/).map(x => x.trim()).filter(Boolean)) {
+    let m;
+    if (/^-{3,}$|^—+$/.test(line)) { q = null; last = null; }
+    else if (m = line.match(/^exam\s*:\s*(\w+)/i)) { const w = m[1].toUpperCase(); exam = w === 'WAEC' ? 'WAEC SSCE' : w === 'NECO' ? 'NECO SSCE' : w === 'POST' ? 'Post-UTME' : 'JAMB UTME'; q = null; }
+    else if (m = line.match(/^class\s*:\s*(.*)/i)) { cls = m[1]; q = null; }
+    else if (m = line.match(/^department\s*:\s*(.*)/i)) { department = m[1]; q = null; }
+    else if (m = line.match(/^subject\s*:\s*(.*)/i)) {
+      const name = /^english/i.test(m[1]) ? 'Use of English' : SUBJECTS.find(x => x.toLowerCase() === m[1].toLowerCase()) || '';
+      if (name !== subject) topic = 'General';
+      subject = name; q = null;
+    }
+    else if (m = line.match(/^topic\s*:\s*(.*)/i)) { topic = m[1] || 'General'; q = null; }
+    else if (m = line.match(/^question\s*:\s*(.*)/i)) fresh(m[1]);
+    else if (m = line.match(/^\d+\s*[.)]\s+(.+)/)) { if (q && !q.answer && last === 'text') q.text += (q.text ? ' ' : '') + m[1]; else fresh(m[1]); }
+    else if (!q) continue;
+    else if (!q.answer && (m = line.match(/^([A-D])\s*[:.)]\s*(.+)/i))) { last = m[1].toUpperCase(); q.options[last] = m[2]; }
+    else if (m = line.match(/^answer\s*:\s*([A-D])\b/i)) { q.answer = m[1].toUpperCase(); last = null; }
+    else if (m = line.match(/^(?:solution|explanation)\s*:\s*(.*)/i)) { q.explanation = m[1]; last = 'explanation'; }
+    else if (last === 'text' || last === 'explanation') q[last] += (q[last] ? ' ' : '') + line;
+    else if (last) q.options[last] += ' ' + line;
+  }
+  const good = all.filter(q => q.subject && q.text && q.answer && [...'ABCD'].every(k => q.options[k]));
+  return {good, skipped: all.length - good.length};
+}
+function importText(raw) {
+  if (!isAdmin) return false;
+  const {good, skipped} = parseQuestions(raw);
+  const seen = new Set(bank.map(q => (q.exam || 'JAMB UTME') + q.subject + '|' + q.text));
+  const add = good.filter(q => !seen.has((q.exam || 'JAMB UTME') + q.subject + '|' + q.text) && seen.add((q.exam || 'JAMB UTME') + q.subject + '|' + q.text));
+  if (!add.length) { alert(`Nothing new to add. ${good.length - add.length} duplicate(s), ${skipped} incomplete.`); return false; }
+  if (!confirm(`Add ${add.length} question(s)? Skipping ${good.length - add.length} duplicate(s) and ${skipped} incomplete.`)) return false;
+  const next = [...bank, ...add]; if (!write('cok_bank', next)) return false;
+  bank = next; renderBank(); return true;
+}
+function importPasted() { if (importText($('paste').value)) $('paste').value = ''; }
+async function bulkUpload(input) {
+  const f = input.files[0]; if (!f || !isAdmin) return;
+  try {
+    importText(/\.docx$/i.test(f.name) ? (await mammoth.extractRawText({arrayBuffer: await f.arrayBuffer()})).value : await f.text());
+  } catch(e) { alert('Could not read the file. Word upload needs internet.'); }
+  input.value = '';
+}
+
+/* ===== TOPICS, WELCOME, COK DETAILS ===== */
+function fillPracTopics() {
+  const list = bank.filter(q => q.subject === $('pracSubject').value), keep = $('pracTopic').value;
+  const topics = [...new Set(list.map(q => q.topic))].sort();
+  $('pracTopic').innerHTML = `<option value="">All topics (${list.length})</option>` + topics.map(t => `<option value="${esc(t)}">${esc(t)} (${list.filter(q => q.topic === t).length})</option>`).join('');
+  if (topics.includes(keep)) $('pracTopic').value = keep;
+}
+const INFO = {welcome:'Welcome to COK SMART LEARN. Study a little every day, practise topic by topic, and believe in your preparation. We wish you success in your JAMB examination.', phone:'', email:'', address:''};
+const info = () => ({...INFO, ...read('cok_info', {})});
+function showWelcome() {
+  const d = info();
+  $('wName').textContent = 'Welcome, ' + user.name.split(' ')[0];
+  $('wText').textContent = d.welcome;
+  $('wContact').textContent = [d.phone, d.email, d.address].filter(Boolean).join('\n');
+  $('welcome').hidden = false;
+}
+function fillInfo() { const d = info(); for (const k in INFO) $('i_' + k).value = d[k]; }
+function saveInfo() {
+  if (!isAdmin) return;
+  if (write('cok_info', Object.fromEntries(Object.keys(INFO).map(k => [k, $('i_' + k).value.trim()])))) alert('COK details saved.');
+}
+$('pracSubject').onchange = fillPracTopics;
+
+/* ===== CALCULATOR ===== */
+function press(k) { if ($('cOut').value === 'Error') $('cOut').value = ''; $('cOut').value += k; }
+function solve() {
+  const rad = x => x * Math.PI / 180;
+  let x = $('cOut').value.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\^/g,'**')
+    .replace(/(\d|\)|π)(?=π|\(|√|sin|cos|tan|log|ln)/g,'$1*')
+    .replace(/π/g,'P').replace(/√/g,'R').replace(/sin/g,'S').replace(/cos/g,'C').replace(/tan/g,'T').replace(/log/g,'L').replace(/ln/g,'N');
+  x += ')'.repeat(Math.max(0, x.split('(').length - x.split(')').length));
+  try {
+    const r = Function('P','R','S','C','T','L','N', '"use strict";return (' + x + ')')(Math.PI, Math.sqrt, a => Math.sin(rad(a)), a => Math.cos(rad(a)), a => Math.tan(rad(a)), Math.log10, Math.log);
+    $('cOut').value = Number.isFinite(r) ? String(+r.toPrecision(10)) : 'Error';
+  } catch(e) { $('cOut').value = 'Error'; }
+}
+
+/* ===== FORMULAS ===== */
+const FORMULAS = {
+  Mathematics: ['Quadratic: x = (−b ± √(b² − 4ac)) / 2a','Arithmetic progression: Tₙ = a + (n − 1)d; Sₙ = n/2 [2a + (n − 1)d]','Geometric progression: Tₙ = arⁿ⁻¹; Sₙ = a(rⁿ − 1)/(r − 1), r ≠ 1','Circle: area = πr²; circumference = 2πr','Sine rule: a/sin A = b/sin B = c/sin C','Cosine rule: a² = b² + c² − 2bc cos A','Logarithms: log(ab) = log a + log b; log(a/b) = log a − log b','Probability = favourable outcomes / total outcomes'],
+  Physics: ['Motion: v = u + at; s = ut + ½at²; v² = u² + 2as','Force: F = ma','Work: W = Fd cos θ; power P = W/t','Energy: KE = ½mv²; PE = mgh','Ohm’s law: V = IR; electrical power P = IV','Waves: v = fλ','Machines: efficiency = (work output / work input) × 100%','Heat: Q = mcΔθ'],
+  Chemistry: ['Moles: n = mass / molar mass','Molarity: c = n / V (V in dm³)','Ideal gas: PV = nRT','Combined gas law: P₁V₁/T₁ = P₂V₂/T₂','pH = −log[H⁺]; pH + pOH = 14 at 25 °C','Faraday: Q = It'],
+  Economics: ['Price elasticity of demand = % change in quantity demanded / % change in price','Total revenue = price × quantity','Average cost = total cost / quantity','Marginal cost = change in total cost / change in quantity']
+};
+function showFormulas() {
+  const s = $('fSub').value, f = $('fFind').value.toLowerCase();
+  const list = [...FORMULAS[s], ...read('cok_formulas', []).filter(x => x.subject === s).map(x => x.text)].filter(x => x.toLowerCase().includes(f));
+  $('formulaList').innerHTML = list.map(x => `<div class="row">${esc(x)}</div>`).join('') || '<div class="empty">No matching formula.</div>';
+}
+function saveFormula() {
+  const name = $('nfName').value.trim(), text = $('nfText').value.trim();
+  if (!isAdmin || !name || !text) return alert('Add a name and formula.');
+  if (write('cok_formulas', [...read('cok_formulas', []), {subject:$('nfSub').value, text:name + ': ' + text}])) { $('nfName').value = $('nfText').value = ''; alert('Formula added.'); }
+}
+$('fSub').onchange = showFormulas; $('fFind').oninput = showFormulas;
+
+/* ===== E-LESSONS ===== */
+let docs = [];
+async function loadDocs() {
+  try { docs = await store('readonly', s => s.getAll(), 'cok_docs'); } catch(e) { docs = []; }
+  const s = $('eSub').value;
+  $('docList').innerHTML = docs.filter(d => !s || d.subject === s).map(d => `<div class="row"><b>${esc(d.title)}</b><br>${esc(d.subject)}, ${esc(d.file.name)}<br><a href="${URL.createObjectURL(d.file)}" ${/\.pdf$/i.test(d.file.name) ? 'target="_blank"' : `download="${esc(d.file.name)}"`}>${/\.pdf$/i.test(d.file.name) ? 'Open PDF' : 'Download Word file'}</a></div>`).join('') || '<div class="empty">No e-lessons yet.</div>';
+  $('adminDocs').innerHTML = docs.map(d => `<div class="row">${esc(d.subject)}: ${esc(d.title)}<br><button class="btn-danger" onclick="deleteDoc('${d.id}')">Delete</button></div>`).join('');
+}
+async function saveDoc() {
+  const file = $('dFile').files[0], title = $('dName').value.trim();
+  if (!isAdmin) return;
+  if (!title || !file || !/\.(pdf|docx?)$/i.test(file.name)) return alert('Add a title and a PDF or Word file.');
+  try { await store('readwrite', s => s.put({id:uid(), subject:$('dSub').value, title, file}), 'cok_docs'); } catch(e) { return alert('Could not save. Device storage may be full.'); }
+  $('dName').value = $('dFile').value = ''; loadDocs(); alert('E-lesson published on this device.');
+}
+async function deleteDoc(id) {
+  if (!isAdmin || !confirm('Delete this e-lesson?')) return;
+  await store('readwrite', s => s.delete(id), 'cok_docs'); loadDocs();
+}
+$('eSub').onchange = loadDocs;
+
+/* ===== FULL UTME AND REVISION ===== */
+function beginExam(type, subject, questions, mins, area) {
+  if (timer) clearInterval(timer);
+  exam = {type, mode: mins ? 'test' : 'practice', subject, category:'JAMB / UTME', questions, answers:{}, flagged:{}, current:0, end: mins ? Date.now() + mins * 60000 : null};
+  if (mins) timer = setInterval(tick, 1000);
+  renderExam(area);
+}
+function startUTME() {
+  const picks = ['u2','u3','u4'].map(i => $(i).value);
+  if (new Set(picks).size < 3) return alert('Choose three different subjects.');
+  const parts = ['Use of English', ...picks].map((s,i) => ({s, need: i ? 40 : 60, list: getQuestions(s, i ? 40 : 60, '', 'JAMB UTME')}));
+  const short = parts.filter(p => p.list.length < p.need).map(p => `${p.s}: ${p.list.length} of ${p.need}`);
+  const all = parts.flatMap(p => p.list);
+  if (!all.length) return alert('No questions for these subjects yet.');
+  if (short.length && !confirm('The bank is short of questions.\n' + short.join('\n') + '\nStart with what is available?')) return;
+  beginExam('mock', 'Full UTME', all, 120, 'mockArea');
+}
+const revision = () => bank.filter(q => (db.revise || []).includes(q.id));
+function startRevision() {
+  const list = revision();
+  if (!list.length) return alert('Your revision list is empty.');
+  showPage('practice'); beginExam('practice', 'Revision', list.slice(0, 40), 0, 'practiceArea');
+}
+
+/* ===== VIDEO CLASS ===== */
+function store(mode, fn, name = 'cok_videos') {
+  return new Promise((ok, no) => {
+    const r = indexedDB.open(name, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('v', {keyPath:'id'});
+    r.onerror = () => no(r.error);
+    r.onsuccess = () => { const t = r.result.transaction('v', mode), q = fn(t.objectStore('v'));
+      t.oncomplete = () => { r.result.close(); ok(q.result); }; t.onerror = t.onabort = () => no(t.error); };
+  });
+}
+let videos = [];
+async function saveVideo() {
+  if (!isAdmin) return;
+  const v = {id:uid(), subject:$('vSub').value, topic:$('vTop').value.trim(), title:$('vName').value.trim(), desc:$('vDesc').value.trim(),
+    file:$('vFile').files[0] || null, url:$('vUrl').value.trim(), material:$('vMat').files[0] || null};
+  if (!v.topic || !v.title || !(v.file || /^https?:\/\//i.test(v.url))) return alert('Add a topic, title and a video file or web link.');
+  try { await store('readwrite', s => s.put(v)); } catch(e) { return alert('Could not save. The video may be too large for this device.'); }
+  ['vTop','vName','vDesc','vFile','vUrl','vMat'].forEach(i => $(i).value = '');
+  loadVideos(); alert('Lesson published on this device.');
+}
+async function deleteVideo(id) {
+  if (!isAdmin || !confirm('Delete this lesson?')) return;
+  await store('readwrite', s => s.delete(id)); loadVideos();
+}
+async function loadVideos() {
+  try { videos = await store('readonly', s => s.getAll()); } catch(e) { videos = []; }
+  const keep = $('vfSub').value;
+  $('vfSub').innerHTML = '<option value="">All subjects</option>' + SUBJECTS.map(s => `<option>${s}</option>`).join('');
+  $('vfSub').value = keep; fillTopics();
+  $('adminVideos').innerHTML = videos.map(v => `<div class="row">${esc(v.subject)}: ${esc(v.title)}<br><button class="btn-danger" onclick="deleteVideo('${v.id}')">Delete</button></div>`).join('');
+}
+function fillTopics() {
+  const s = $('vfSub').value;
+  $('vfTop').innerHTML = '<option value="">All topics</option>' + [...new Set(videos.filter(v => !s || v.subject === s).map(v => v.topic))].map(t => `<option>${esc(t)}</option>`).join('');
+  listVideos();
+}
+function listVideos() {
+  const s = $('vfSub').value, t = $('vfTop').value;
+  const list = videos.filter(v => (!s || v.subject === s) && (!t || v.topic === t));
+  $('videoList').innerHTML = list.length ? list.map(v => `<div class="card"><h3>${esc(v.title)}</h3><p class="hint">${esc(v.subject)}, ${esc(v.topic)}<br>${esc(v.desc)}</p><button class="btn-primary" onclick="playVideo('${v.id}')">${db.video[v.id] ? 'Continue lesson' : 'Watch lesson'}</button></div>`).join('') : '<div class="empty">No lessons here yet.</div>';
+}
+function playVideo(id) {
+  const v = videos.find(x => x.id === id), src = v.file ? URL.createObjectURL(v.file) : v.url;
+  $('player').innerHTML = `<div class="card"><h3>${esc(v.title)}</h3><video controls playsinline></video><p><a href="${esc(src)}" target="_blank" rel="noopener">${v.file ? '' : 'Open link'}</a></p></div>`;
+  const el = $('player').querySelector('video'), phone = user.phone, record = db;
+  el.onloadedmetadata = () => { const t = record.video[id] || 0; if (t < el.duration - 5) el.currentTime = t; };
+  let saved = 0;
+  const keep = () => { record.video[id] = Math.floor(el.currentTime); write(KEY + '_' + phone, record); };
+  el.ontimeupdate = () => { if (Math.abs(el.currentTime - saved) > 4) { saved = el.currentTime; keep(); } };
+  el.onpause = keep;
+  if (v.material) { const a = document.createElement('a'); a.href = URL.createObjectURL(v.material); a.download = v.material.name; a.textContent = 'Download material: ' + v.material.name; el.parentNode.append(a); }
+  el.src = src; $('player').scrollIntoView();
+}
+$('vfSub').onchange = fillTopics; $('vfTop').onchange = listVideos;
+$('bankSub').onchange = renderBank; $('bankFind').oninput = renderBank;
+
+/* ===== NAV ===== */
+function showPage(id) {
+  if (id === 'admin' && !isAdmin) id = 'home';
+  $('player').querySelector('video')?.pause();
+  if (id === 'admin') { renderBank(); loadVideos(); fillInfo(); }
+  if (id === 'practice') fillPracTopics();
+  if (id === 'elesson' || id === 'admin') loadDocs();
+  if (id === 'formula') showFormulas();
+  if (id === 'progress') $('revCount').textContent = revision().length + ' question(s) you missed or flagged.';
+  if (id === 'video') loadVideos();
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('show'));
+  document.getElementById('page-' + id).classList.add('show');
+  document.querySelectorAll('.bottom-nav button').forEach(b => {
+    b.classList.toggle('active', b.dataset.page === id);
+  });
+  if (id === 'home') renderHome();
+  if (id === 'progress') renderProgress();
+  if (id === 'practice') document.getElementById('practiceArea').innerHTML = '';
+  if (id === 'mock') document.getElementById('mockArea').innerHTML = '';
+}
+
+/* ===== HOME ===== */
+function getSubjectStats() {
+  const map = {};
+  (db.attempts || []).forEach(a => {
+    const s = a.subject || 'Unknown';
+    if (!map[s]) map[s] = { attempts: 0, scores: [], correct: 0, total: 0 };
+    map[s].attempts++;
+    map[s].scores.push(a.score || 0);
+    map[s].correct += a.correct || 0;
+    map[s].total += a.total || 0;
+  });
+  return map;
+}
+
+function calcStreak() {
+  const attempts = (db.attempts || []).slice().sort((a,b) => new Date(b.date) - new Date(a.date));
+  if (!attempts.length) return 0;
+  const days = new Set();
+  attempts.forEach(a => {
+    try { days.add(new Date(a.date).toDateString()); } catch(e) {}
+  });
+  const sorted = [...days].map(d => new Date(d)).sort((a,b) => b - a);
+  let streak = 1;
+  for (let i = 1; i < sorted.length; i++) {
+    const diff = (sorted[i-1] - sorted[i]) / 86400000;
+    if (diff <= 1.5) streak++;
+    else break;
+  }
+  const today = new Date(); today.setHours(0,0,0,0);
+  const last = new Date(sorted[0]); last.setHours(0,0,0,0);
+  if ((today - last) / 86400000 > 1.5) return 0;
+  return streak;
+}
+
+function renderHome() {
+  const attempts = db.attempts || [];
+  const totalQ = attempts.reduce((s,a) => s + (a.total||0), 0);
+  const avg = attempts.length ? Math.round(attempts.reduce((s,a)=>s+(a.score||0),0)/attempts.length) : null;
+
+  document.getElementById('statStreak').textContent = calcStreak();
+  document.getElementById('statAttempts').textContent = attempts.length;
+  document.getElementById('statAvg').textContent = avg !== null ? avg + '%' : '—';
+  document.getElementById('statQuestions').textContent = totalQ;
+
+  // Today's plan
+  const map = getSubjectStats();
+  const weak = Object.entries(map)
+    .filter(([n,d]) => SUBJECTS.includes(n) && d.scores.length)
+    .sort((a,b) => (a[1].scores.reduce((s,x)=>s+x,0)/a[1].scores.length) - (b[1].scores.reduce((s,x)=>s+x,0)/b[1].scores.length))
+    .slice(0,2)
+    .map(([s]) => s);
+
+  let planHtml = '';
+  if (weak.length) {
+    planHtml += `<div class="plan-item"><span>Review <b>${esc(weak[0])}</b></span><button class="btn-light" style="padding:6px 10px;font-size:11px" onclick="quickPractice('${esc(weak[0])}')">Practise</button></div>`;
+  }
+  planHtml += `<div class="plan-item"><span>Complete one timed mock</span><button class="btn-gold" style="padding:6px 10px;font-size:11px" onclick="showPage('mock')">Start</button></div>`;
+  planHtml += `<div class="plan-item"><span>Practise Use of English (compulsory)</span><button class="btn-light" style="padding:6px 10px;font-size:11px" onclick="quickPractice('Use of English')">Practise</button></div>`;
+  document.getElementById('todayPlan').innerHTML = planHtml;
+
+  // Subject cards
+  const subjects = SUBJECTS;
+  document.getElementById('homeSubjects').innerHTML = subjects.map(s => {
+    const d = map[s];
+    const avgS = d ? Math.round(d.scores.reduce((a,b)=>a+b,0)/d.scores.length) : null;
+    return `<button class="subject-card" onclick="quickPractice('${esc(s)}')">
+      <div class="icon">${s.slice(0,2).toUpperCase()}</div>
+      <b>${esc(s)}</b>
+      <span>${d ? d.attempts + ' session' + (d.attempts>1?'s':'') + (avgS!==null ? ' · ' + avgS + '%' : '') : 'Not started'}</span>
+      ${avgS!==null ? `<div class="progress-bar"><div style="width:${avgS}%"></div></div>` : ''}
+    </button>`;
+  }).join('');
+}
+
+function quickPractice(subject) {
+  document.getElementById('pracSubject').value = subject;
+  showPage('practice');
+}
+
+/* ===== PRACTICE / MOCK ENGINE ===== */
+function getQuestions(subject, count, topic) {
+  return bank.filter(q => q.subject === subject && (!topic || q.topic === topic)).sort(() => Math.random() - 0.5).slice(0, count);
+}
+
+function startPractice() {
+  const subject = document.getElementById('pracSubject').value;
+  const count = +document.getElementById('pracCount').value;
+  const mode = document.getElementById('pracMode').value;
+  const questions = getQuestions(subject, count, $('pracTopic').value);
+  if (!questions.length) {
+    alert('No questions for this subject yet.');
+    return;
+  }
+  exam = {
+    type: 'practice',
+    mode,
+    subject,
+    category: 'JAMB / UTME',
+    questions,
+    answers: {},
+    flagged: {},
+    current: 0,
+    end: null
+  };
+  renderExam('practiceArea');
+}
+
+function startMock() {
+  const subject = document.getElementById('mockSubject').value;
+  const count = +document.getElementById('mockCount').value;
+  const mins = +document.getElementById('mockMins').value;
+  const questions = getQuestions(subject, count);
+  if (!questions.length) {
+    alert('No questions for this subject yet.');
+    return;
+  }
+  exam = {
+    type: 'mock',
+    mode: 'test',
+    subject,
+    category: 'JAMB / UTME',
+    questions,
+    answers: {},
+    flagged: {},
+    current: 0,
+    end: Date.now() + mins * 60000
+  };
+  if (timer) clearInterval(timer);
+  timer = setInterval(tick, 1000);
+  renderExam('mockArea');
+}
+
+function renderExam(containerId) {
+  const e = exam;
+  if (!e) return;
+  const box = document.getElementById(containerId);
+  const q = e.questions[e.current];
+  const i = e.current;
+  const total = e.questions.length;
+  const answered = Object.keys(e.answers).length;
+
+  const nav = e.questions.map((_, idx) => {
+    let cls = '';
+    if (e.answers[idx] !== undefined) cls += ' answered';
+    if (e.flagged[idx]) cls += ' flagged';
+    if (idx === i) cls += ' current';
+    return `<button class="${cls.trim()}" onclick="goTo(${idx},'${containerId}')">${idx+1}</button>`;
+  }).join('');
+
+  const showFeedback = e.mode === 'practice' && e.answers[i] !== undefined;
+  const chosen = e.answers[i];
+  const isCorrect = chosen === q.answer;
+
+  box.innerHTML = `
+    <div class="exam-header">
+      <div>
+        <strong style="font-size:14px">${esc(e.subject === 'Full UTME' ? q.subject : e.subject)}</strong>
+        <div style="font-size:12px;color:var(--muted)">Q${i+1} of ${total} · ${answered} answered</div>
+      </div>
+      ${e.end ? `<div class="timer" id="clock">--:--</div>` : ''}
+    </div>
+    <div class="q-nav">${nav}</div>
+    <div class="q-card">
+      <div class="meta">
+        <span>Question ${i+1}</span>
+        <button class="btn-light" style="padding:6px 10px;font-size:11px" onclick="toggleFlag(${i},'${containerId}')">${e.flagged[i] ? 'Unflag' : '⚑ Flag'}</button>
+      </div>
+      <div style="font-size:15px;line-height:1.55;margin-bottom:12px;font-weight:600">${esc(q.text)}</div>
+      ${Object.entries(q.options).map(([k,val]) => `
+        <label class="option">
+          <input type="radio" name="aq" value="${k}" ${chosen===k?'checked':''} onchange="selectAns(${i},'${k}','${containerId}')" ${showFeedback?'disabled':''}>
+          <b>${k}.</b> ${esc(val)}
+        </label>`).join('')}
+      ${showFeedback ? `
+        <div style="margin-top:12px;padding:12px;border-radius:10px;background:${isCorrect?'#eaf6f0':'#fdeeee'};font-size:13px">
+          <b class="${isCorrect?'status-ok':'status-bad'}">${isCorrect ? 'Correct' : 'Wrong'}</b>
+          ${!isCorrect ? ` · Correct answer: <b>${q.answer}</b>` : ''}
+          ${q.explanation ? `<div style="margin-top:6px;color:var(--muted)">${esc(q.explanation)}</div>` : ''}
+        </div>` : ''}
+    </div>
+    <div class="exam-actions">
+      <button class="btn-outline" ${i===0?'disabled':''} onclick="goTo(${i-1},'${containerId}')">← Prev</button>
+      <button class="btn-light" ${i>=total-1?'disabled':''} onclick="goTo(${i+1},'${containerId}')">Next →</button>
+      <button class="btn-primary" onclick="submitExam('${containerId}')">Submit</button>
+    </div>`;
+  if (e.end) tick();
+}
+
+function goTo(idx, containerId) {
+  if (!exam || idx < 0 || idx >= exam.questions.length) return;
+  exam.current = idx;
+  renderExam(containerId);
+}
+function selectAns(idx, val, containerId) {
+  exam.answers[idx] = val;
+  if (exam.mode === 'practice') renderExam(containerId);
+  else {
+    // just update nav highlight lightly
+    renderExam(containerId);
+  }
+}
+function toggleFlag(idx, containerId) {
+  exam.flagged[idx] = !exam.flagged[idx];
+  renderExam(containerId);
+}
+function tick() {
+  if (!exam || !exam.end) return;
+  const left = Math.max(0, Math.ceil((exam.end - Date.now()) / 1000));
+  const el = document.getElementById('clock');
+  if (el) el.textContent = String(Math.floor(left/60)).padStart(2,'0') + ':' + String(left%60).padStart(2,'0');
+  if (left === 0) submitExam(exam.type === 'mock' ? 'mockArea' : 'practiceArea', true);
+}
+
+function submitExam(containerId, auto=false) {
+  if (!exam) return;
+  if (!auto && !confirm('Submit now?')) return;
+  if (timer) clearInterval(timer);
+  const e = exam;
+  let correct = 0;
+  const review = e.questions.map((q,i) => {
+    const ok = e.answers[i] === q.answer;
+    if (ok) correct++;
+    return { q, chosen: e.answers[i]||null, ok };
+  });
+  const total = e.questions.length;
+  const score = Math.round(correct / total * 100);
+  const rev = new Set(db.revise || []);
+  review.forEach((r,i) => r.ok && !e.flagged[i] ? rev.delete(r.q.id) : rev.add(r.q.id));
+  db.revise = [...rev];
+  db.attempts.push({
+    date: new Date().toLocaleString(),
+    name: user.name,
+    category: e.category,
+    subject: e.subject,
+    correct, total, score,
+    type: e.type
+  });
+  save();
+  exam = null;
+
+  const box = document.getElementById(containerId);
+  box.innerHTML = `
+    <div class="score-big">
+      <div style="font-size:13px;color:var(--muted)">${auto ? 'Time up · Auto-submitted' : 'Completed'}</div>
+      <h1>${score}%</h1>
+      <p style="color:var(--muted)">${correct} out of ${total} correct</p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px">
+        <button class="btn-primary" onclick="showPage('progress')">View Progress</button>
+        <button class="btn-outline" onclick="showPage('home')">Home</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:14px;margin-bottom:12px">Review</h3>
+      ${review.map((r,idx) => `
+        <div class="review-item">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <b>Q${idx+1}</b>
+            <span class="${r.ok?'status-ok':'status-bad'}">${r.ok?'Correct':'Wrong'}</span>
+          </div>
+          <div style="margin-bottom:6px">${esc(r.q.text)}</div>
+          <div style="font-size:12px;color:var(--muted)">Your answer: <b>${r.chosen||'—'}</b> · Correct: <b>${r.q.answer}</b></div>
+          ${r.q.explanation ? `<div style="margin-top:6px;padding:8px;background:#f5f7fb;border-radius:8px;font-size:12px">${esc(r.q.explanation)}</div>` : ''}
+        </div>`).join('')}
+    </div>`;
+}
+
+/* ===== PROGRESS ===== */
+function renderProgress() {
+  const attempts = db.attempts || [];
+  const totalQ = attempts.reduce((s,a)=>s+(a.total||0),0);
+  const avg = attempts.length ? Math.round(attempts.reduce((s,a)=>s+(a.score||0),0)/attempts.length) : null;
+
+  document.getElementById('pStreak').textContent = calcStreak();
+  document.getElementById('pAttempts').textContent = attempts.length;
+  document.getElementById('pAvg').textContent = avg !== null ? avg + '%' : '—';
+  document.getElementById('pQuestions').textContent = totalQ;
+
+  const map = getSubjectStats();
+  const entries = Object.entries(map).sort((a,b)=>b[1].attempts-a[1].attempts);
+  const bars = document.getElementById('subjectBars');
+  if (!entries.length) {
+    bars.innerHTML = '<div class="empty">No practice yet. Start from the Practice tab.</div>';
+  } else {
+    bars.innerHTML = entries.map(([sub,d]) => {
+      const avgS = Math.round(d.scores.reduce((a,b)=>a+b,0)/d.scores.length);
+      return `<div style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+          <b>${esc(sub)}</b>
+          <span style="color:var(--muted)">${d.attempts} session${d.attempts>1?'s':''} · ${avgS}%</span>
+        </div>
+        <div class="progress-bar"><div style="width:${avgS}%"></div></div>
+      </div>`;
+    }).join('');
+  }
+
+  // Recommendations
+  const all = SUBJECTS;
+  const practiced = new Set(Object.keys(map));
+  const missing = all.filter(s => !practiced.has(s)).slice(0,3);
+  let rec = '';
+  missing.forEach(s => {
+    rec += `<div class="plan-item"><span>Start <b>${esc(s)}</b></span><button class="btn-light" style="padding:6px 10px;font-size:11px" onclick="quickPractice('${esc(s)}')">Practise</button></div>`;
+  });
+  if (entries.length) {
+    rec += `<div class="plan-item"><span>Take a timed mock</span><button class="btn-gold" style="padding:6px 10px;font-size:11px" onclick="showPage('mock')">Start mock</button></div>`;
+  }
+  document.getElementById('recommendations').innerHTML = rec || '<div class="empty">Practise to get recommendations.</div>';
+}
+
+function exportResults() {
+  const rows = [['Date','Subject','Score','Correct','Total','Type'],
+    ...(db.attempts||[]).map(a => [a.date, a.subject, a.score, a.correct, a.total, a.type||''])];
+  const csv = rows.map(r => r.map(x => '"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+  a.download = 'cok_jamb_results.csv';
+  a.click();
+}
+function clearProgress() {
+  if (!confirm('Clear all your practice history on this device?')) return;
+  db.attempts = [];
+  save();
+  renderHome();
+  renderProgress();
+  alert('Progress cleared.');
+}
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+if (!window.firebase || !firebase.firestore) { register = login = adminLogin = () => alert("Online service did not load. Check your internet, then refresh the page."); }
+</script>
+<script>
+/* ===== FIREBASE (replaces the device-only logins and storage) ===== */
+firebase.initializeApp({apiKey:'AIzaSyClXhH-gPJpWiPYg90E92gH5t2nJ9fdU2Q', authDomain:'cok-smart-learn.firebaseapp.com', projectId:'cok-smart-learn', storageBucket:'cok-smart-learn.firebasestorage.app', messagingSenderId:'100545821915', appId:'1:100545821915:web:9c721cf65cb0aa7a3c60fe'});
+const auth = firebase.auth(), fs = firebase.firestore();
+const localWrite = write;
+let pending = null, later = null;
+const cloudError = e => alert('Online save failed: ' + (e.code || e.message) + '. Check your internet and try again.');
+
+async function saveBankOnline(list) {
+  const old = await fs.collection('content').get(), batch = fs.batch(), ids = new Set();
+  for (let i = 0; i * 300 < list.length; i++) { ids.add('bank_' + i); batch.set(fs.doc('content/bank_' + i), {items:list.slice(i*300, i*300+300)}); }
+  old.forEach(d => { if (d.id.startsWith('bank_') && !ids.has(d.id)) batch.delete(d.ref); });
+  if (!list.length) batch.set(fs.doc('content/bank_0'), {items:[]});
+  await batch.commit();
+}
+function flush() {
+  clearTimeout(later);
+  if (!pending) return Promise.resolve();
+  const {id, data} = pending; pending = null;
+  return fs.doc('progress/' + id).set({...data, attempts:data.attempts.slice(-200)}).catch(cloudError);
+}
+write = function (k, v) {
+  if (!localWrite(k, v)) return false;
+  if (!auth.currentUser) return true;
+  if (isAdmin && k === 'cok_bank') saveBankOnline(v).catch(cloudError);
+  else if (isAdmin && k === 'cok_info') fs.doc('content/info').set(v).catch(cloudError);
+  else if (isAdmin && k === 'cok_formulas') fs.doc('content/formulas').set({items:v}).catch(cloudError);
+  else if (!isAdmin && k.startsWith(KEY + '_')) { pending = {id:auth.currentUser.uid, data:v}; clearTimeout(later); later = setTimeout(flush, 5000); }
+  return true;
+};
+async function pullContent() {
+  const snap = await fs.collection('content').get(); let items = [], found = false;
+  snap.docs.sort((a,b) => a.id.localeCompare(b.id, undefined, {numeric:true})).forEach(d => {
+    if (d.id.startsWith('bank_')) { found = true; items = items.concat(d.data().items); }
+    if (d.id === 'info') localWrite('cok_info', d.data());
+    if (d.id === 'formulas') localWrite('cok_formulas', d.data().items);
+  });
+  if (found) { bank = items; localWrite('cok_bank', bank); }
+  else if (isAdmin) await saveBankOnline(bank);
+}
+const cleanPhone = p => p.replace(/\s/g,'').replace(/^\+234/,'0');
+const studentEmail = p => p + '@students.coksmartlearn.app';
+const reason = e => ({'auth/email-already-in-use':'This phone number is already registered.','auth/invalid-credential':'Wrong login details.','auth/wrong-password':'Wrong login details.','auth/user-not-found':'Wrong login details.','auth/network-request-failed':'No internet connection.'}[e.code] || 'Something went wrong: ' + (e.code || e.message));
+let busy = false;
+async function once(fn) { if (busy) return; busy = true; try { await fn(); } catch(e) { alert(reason(e)); } busy = false; }
+
+async function enterStudent(uid, profile) {
+  isAdmin = false; await pullContent();
+  const p = await fs.doc('progress/' + uid).get();
+  localWrite(KEY + '_' + profile.phone, p.exists ? p.data() : {attempts:[], video:{}});
+  startApp(profile);
+}
+register = () => once(async () => {
+  const v = id => $(id).value.trim(), phone = cleanPhone(v('rPhone'));
+  if (['rName','rGender','rDob','rState','rLga','rInst','rCourse'].some(i => !v(i))) return alert('Fill in all required fields.');
+  if (!/^0\d{10}$/.test(phone)) return alert('Enter a valid Nigerian phone number.');
+  if (!$('rEmail').checkValidity()) return alert('Check the email address.');
+  if ($('rPass').value.length < 6 || $('rPass').value !== $('rPass2').value) return alert('Passwords must match and have at least 6 characters.');
+  if (!$('rPhoto').files[0]) return alert('Add a passport photograph.');
+  const photo = await shrink($('rPhoto').files[0]);
+  const profile = {phone, photo, name:v('rName'), email:v('rEmail'), gender:v('rGender'), dob:v('rDob'), state:v('rState'), lga:v('rLga'), institution:v('rInst'), course:v('rCourse'), jamb:v('rJamb'), department:v('rDept'), subjects:['rs2','rs3','rs4'].map(v)};
+  if (new Set(profile.subjects).size < 3) return alert('Choose three different subjects.');
+  const {user:account} = await auth.createUserWithEmailAndPassword(studentEmail(phone), $('rPass').value);
+  try { await fs.doc('users/' + account.uid).set(profile); } catch(e) { await account.delete(); throw e; }
+  $('authReg').querySelectorAll('input,select').forEach(e => e.value = '');
+  await enterStudent(account.uid, profile);
+});
+login = () => once(async () => {
+  const {user:account} = await auth.signInWithEmailAndPassword(studentEmail(cleanPhone($('liPhone').value)), $('liPass').value);
+  const d = await fs.doc('users/' + account.uid).get();
+  if (!d.exists) return alert('No student profile found. Contact COK.');
+  await enterStudent(account.uid, d.data());
+});
+adminLogin = () => once(async () => {
+  const {user:account} = await auth.signInWithEmailAndPassword($('aEmail').value.trim(), $('aPass').value);
+  if (!(await fs.doc('admins/' + account.uid).get()).exists) { await auth.signOut(); return alert('This account is not an administrator.'); }
+  isAdmin = true; await pullContent(); startApp({name:'Administrator', phone:'admin'});
+});
+const localLogout = logout;
+logout = async () => { await flush(); localLogout(); await auth.signOut(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+authView = id => { ['authLogin','authReg','authAdmin'].forEach(x => $(x).hidden = x !== id); $('adminNote').textContent = 'For COK administrators only.'; };
+</script>
+<script>
+/* ===== DEPARTMENTS, SYLLABUS TOPICS, EXAM TYPES ===== */
+const SYL = Object.fromEntries(Object.entries({
+'Use of English':'Comprehension|Summary|Lexis and Structure|Synonyms|Antonyms|Idioms|Sentence Interpretation|Oral Forms|Vowels|Consonants|Stress and Intonation|Recommended Text',
+'Mathematics':'Number Bases|Fractions and Percentages|Indices, Logarithms and Surds|Sets|Polynomials|Variation|Inequalities|Progressions|Binary Operations|Matrices and Determinants|Geometry and Trigonometry|Coordinate Geometry|Mensuration|Differentiation|Integration|Statistics|Permutation and Combination|Probability',
+'Physics':'Measurements and Units|Scalars and Vectors|Motion|Gravitational Field|Equilibrium of Forces|Work, Energy and Power|Friction|Machines|Elasticity|Pressure|Liquids at Rest|Temperature and Thermometry|Thermal Expansion|Gas Laws|Quantity of Heat|Change of State|Waves|Sound|Light and Optics|Electrostatics|Capacitors|Electric Cells|Current Electricity|Magnetism|Electromagnetic Induction|Modern Physics|Electronics',
+'Chemistry':'Separation of Mixtures|Chemical Combination|Kinetic Theory and Gas Laws|Atomic Structure and Bonding|Air|Water|Solubility|Environmental Pollution|Acids, Bases and Salts|Oxidation and Reduction|Electrolysis|Energy Changes|Rates of Reaction|Chemical Equilibrium|Non-metals and Their Compounds|Metals and Their Compounds|Organic Compounds|Chemistry and Industry',
+'Biology':'Living Organisms|Classification|Cell Structure and Functions|Nutrition|Transport|Respiration|Excretion|Support and Movement|Reproduction|Growth|Coordination and Control|Ecology|Heredity|Variation|Evolution',
+'Economics':'Basic Concepts|Economic Systems|Methods and Tools|Demand|Supply|Price Determination|Consumer Behaviour|Production|Cost and Revenue|Market Structures|National Income|Money and Inflation|Financial Institutions|Public Finance|Economic Development|International Trade|Population|Agriculture|Industry|Natural Resources',
+'Government':'Basic Concepts|Forms of Government|Arms of Government|Constitution|Democracy|Political Parties|Electoral Systems|Public Service|Pre-colonial Administration|Colonial Administration|Nationalism|Nigerian Constitutions|Federalism|Military Rule|Foreign Policy|International Organisations',
+'Literature':'Drama|Prose|Poetry|Literary Terms|Unseen Passages|African Set Texts|Non-African Set Texts',
+'CRS':'Creation and the Fall|Covenant|Leadership|Kings and Prophets|Life of Jesus|Early Church|Epistles|Christian Living',
+'IRS':'The Quran|Hadith|Tawhid|Ibadat|Sirah|Family Matters|Islamic Economics and Politics|Islamic History',
+'Commerce':'Occupation|Production|Trade|Home Trade|Foreign Trade|Business Units|Finance and Banking|Insurance|Transport|Communication|Warehousing|Advertising|Marketing|Consumer Protection',
+'Accounting':'Bookkeeping Principles|Ledger and Cash Book|Bank Reconciliation|Trial Balance|Final Accounts|Control Accounts|Incomplete Records|Non-profit Accounts|Departmental and Branch Accounts|Partnership|Company Accounts|Public Sector Accounting',
+'Geography':'Map Work|Practical Geography|Physical Geography|Environmental Resources|Human Geography|Geography of Nigeria|Regional Geography of Africa',
+'Agricultural Science':'General Agriculture|Agronomy|Soil Science|Animal Production|Fisheries and Forestry|Agricultural Economics|Extension|Farm Mechanisation',
+'History':'Sources of Nigerian History|Pre-colonial Societies|Trade and Contacts|Colonial Rule|Nationalism and Independence|Post-independence Nigeria|Africa and the Wider World'
+}).map(([k,v]) => [k, v.split('|')]));
+
+const M='Mathematics', P='Physics', C='Chemistry', B='Biology', E='Economics', G='Government', L='Literature', R='CRS', K='Commerce', A='Accounting';
+const DEPTS = {
+  Science: {'Medicine and Surgery':[B,C,P],'Nursing':[B,C,P],'Pharmacy':[B,C,P],'Medical Laboratory Science':[B,C,P],'Engineering':[M,P,C],'Computer Science':[M,P,C],'Architecture':[M,P,C],'Agriculture':[B,C,P],'Microbiology':[B,C,P],'Other science course':[M,P,C]},
+  Arts: {'Law':[L,G,R],'Mass Communication':[L,G,R],'English':[L,G,R],'History and International Studies':['History',G,L],'Theatre Arts':[L,G,R],'Religious Studies':[R,G,L],'Other arts course':[L,G,R]},
+  Commercial: {'Accounting':[M,E,A],'Business Administration':[M,E,K],'Banking and Finance':[M,E,K],'Economics':[M,E,G],'Marketing':[M,E,K],'Public Administration':[G,E,M],'Other commercial course':[M,E,G]}
+};
+const EXAMS = ['JAMB UTME','WAEC SSCE','NECO SSCE','Post-UTME'];
+const opts = a => a.map(x => `<option>${x}</option>`).join('');
+const fieldSelect = (label, id, items) => `<div class="field"><label for="${id}">${label}</label><select id="${id}">${opts(items)}</select></div>`;
+
+/* registration */
+$('rCourse').closest('.field').outerHTML = fieldSelect('Department','rDept',Object.keys(DEPTS)) + fieldSelect('Course','rCourse',[])
+  + '<p class="hint">Your subjects are Use of English plus these three. Check your institution’s requirement and change any if needed.</p>'
+  + [2,3,4].map(n => fieldSelect('Subject '+n,'rs'+n,SUBJECTS.slice(1))).join('');
+function syncCourse() { (DEPTS[$('rDept').value][$('rCourse').value] || []).forEach((s,i) => $('rs'+(i+2)).value = s); }
+function syncDept() { $('rCourse').innerHTML = opts(Object.keys(DEPTS[$('rDept').value])); syncCourse(); }
+$('rDept').onchange = syncDept; $('rCourse').onchange = syncCourse; syncDept();
+
+/* exam types and larger sessions */
+$('pracSubject').closest('.field').insertAdjacentHTML('beforebegin', fieldSelect('Examination','pracExam',EXAMS));
+$('mockSubject').closest('.field').insertAdjacentHTML('beforebegin', fieldSelect('Examination','mockExam',EXAMS));
+$('qSub').closest('.field').insertAdjacentHTML('beforebegin', fieldSelect('Examination','qExam',EXAMS));
+$('pracCount').innerHTML = $('mockCount').innerHTML = opts([10,20,40,60,80,100]);
+$('pracCount').value = 20; $('mockCount').value = 40;
+qFields.exam = 'qExam';
+$('qTop').setAttribute('list','topicList');
+$('qTop').insertAdjacentHTML('afterend','<datalist id="topicList"></datalist>');
+const fillTopicList = () => $('topicList').innerHTML = opts(SYL[$('qSub').value] || []);
+$('qSub').addEventListener('change', fillTopicList); fillTopicList();
+
+const examOf = q => q.exam || 'JAMB UTME';
+const same = (a,b) => String(a).toLowerCase() === String(b).toLowerCase();
+getQuestions = (subject, count, topic, exam) => {
+  exam = exam || $(document.querySelector('.bottom-nav button.active')?.dataset.page === 'mock' ? 'mockExam' : 'pracExam').value;
+  return bank.filter(q => q.subject === subject && examOf(q) === exam && (!topic || same(q.topic, topic))).sort(() => Math.random() - 0.5).slice(0, count);
+};
+fillPracTopics = () => {
+  const s = $('pracSubject').value, keep = $('pracTopic').value;
+  const list = bank.filter(q => q.subject === s && examOf(q) === $('pracExam').value);
+  const topics = [...(SYL[s] || [])];
+  list.forEach(q => { if (!topics.some(t => same(t, q.topic))) topics.push(q.topic); });
+  $('pracTopic').innerHTML = `<option value="">All topics (${list.length})</option>` + topics.map(t => `<option value="${esc(t)}">${esc(t)} (${list.filter(q => same(q.topic, t)).length})</option>`).join('');
+  if (topics.includes(keep)) $('pracTopic').value = keep;
+};
+$('pracSubject').onchange = $('pracExam').onchange = () => fillPracTopics();
+
+/* each student sees their own subjects */
+const baseStart = startApp;
+startApp = u => {
+  const mine = u.subjects ? ['Use of English', ...u.subjects] : SUBJECTS;
+  $('pracSubject').innerHTML = $('mockSubject').innerHTML = opts(mine);
+  baseStart(u);
+  if (u.subjects) u.subjects.forEach((s,i) => $('u'+(i+2)).value = s);
+  [...$('homeSubjects').children].forEach(c => c.hidden = !mine.includes(c.querySelector('b').textContent));
+};
+const baseHome = renderHome;
+renderHome = () => { baseHome(); if (user.subjects) [...$('homeSubjects').children].forEach(c => c.hidden = !['Use of English', ...user.subjects].includes(c.querySelector('b').textContent)); };
+
+/* syllabus list in E-Lesson */
+$('docList').insertAdjacentHTML('beforebegin','<div id="syllabus"></div>');
+$('eSub').addEventListener('change', () => { const t = SYL[$('eSub').value]; $('syllabus').innerHTML = t ? `<div class="row"><b>Syllabus topics</b><br>${t.join('<br>')}</div>` : ''; });
+</script>
+<script>
+/* ===== SHARED LINKS, DROP-DOWN MENU, EXAM CALCULATOR ===== */
+let shared = {videos:[], docs:[]};
+const link = u => { try { const x = new URL(u); return x.protocol === 'https:' ? x : null; } catch(e) { return null; } };
+const embed = u => {
+  const x = new URL(u), yt = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/), gd = x.hostname === 'drive.google.com' && u.match(/\/d\/([\w-]+)|[?&]id=([\w-]+)/);
+  return yt ? 'https://www.youtube.com/embed/' + yt[1] : gd ? `https://drive.google.com/file/d/${gd[1] || gd[2]}/preview` : null;
+};
+const basePull = pullContent;
+pullContent = async () => {
+  await basePull();
+  const d = await fs.doc('content/lessons').get();
+  shared = {videos:[], docs:[], ...(d.exists ? d.data() : {})};
+};
+async function saveShared(next) {
+  try { await fs.doc('content/lessons').set(next); shared = next; return true; } catch(e) { cloudError(e); return false; }
+}
+
+/* video lessons */
+const baseLoadVideos = loadVideos, baseSaveVideo = saveVideo, baseDeleteVideo = deleteVideo, basePlay = playVideo;
+loadVideos = async () => {
+  await baseLoadVideos();
+  videos = [...shared.videos, ...videos];
+  fillTopics();
+  $('adminVideos').innerHTML = videos.map(v => `<div class="row">${esc(v.subject)}: ${esc(v.title)} (${v.file ? 'this device only' : 'shared'})<br><button class="btn-danger" onclick="deleteVideo('${v.id}')">Delete</button></div>`).join('');
+};
+saveVideo = async () => {
+  if (!isAdmin) return;
+  if ($('vFile').files[0]) return baseSaveVideo();
+  const v = {id:uid(), subject:$('vSub').value, topic:$('vTop').value.trim(), title:$('vName').value.trim(), desc:$('vDesc').value.trim()}, u = link($('vUrl').value.trim());
+  if (!v.topic || !v.title || !u) return alert('Add a topic, title and an https link.');
+  if (await saveShared({...shared, videos:[...shared.videos, {...v, url:u.href}]})) { ['vTop','vName','vDesc','vUrl'].forEach(i => $(i).value = ''); loadVideos(); alert('Video link shared with students.'); }
+};
+deleteVideo = async id => {
+  if (!shared.videos.some(v => v.id === id)) return baseDeleteVideo(id);
+  if (isAdmin && confirm('Delete this lesson?') && await saveShared({...shared, videos:shared.videos.filter(v => v.id !== id)})) loadVideos();
+};
+playVideo = id => {
+  const v = videos.find(x => x.id === id), src = v.url && embed(v.url);
+  if (!src) return basePlay(id);
+  $('player').innerHTML = `<div class="card"><h3>${esc(v.title)}</h3><iframe src="${src}" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0"></iframe><p><a href="${v.url}" target="_blank" rel="noopener">Open in a new tab</a></p></div>`;
+  $('player').scrollIntoView();
+};
+
+/* e-lessons, notes and syllabus links */
+const SECTIONS = ['E-Lesson','Lesson Plan / Note','JAMB Syllabus','SSCE Syllabus'];
+$('dName').closest('.field').insertAdjacentHTML('beforebegin', fieldSelect('Section','dSec',SECTIONS));
+$('dFile').closest('.field').insertAdjacentHTML('afterend', '<div class="field"><label for="dUrl">Or a Google Drive or web link (shared with all students)</label><input id="dUrl" type="url" placeholder="https://"></div>');
+const linkRows = (list, admin) => list.map(d => `<div class="row"><b>${esc(d.title)}</b><br>${esc(d.section)}, ${esc(d.subject)}<br><a href="${d.url}" target="_blank" rel="noopener">Open</a>${admin ? `<br><button class="btn-danger" onclick="deleteDoc('${d.id}')">Delete</button>` : ''}</div>`).join('');
+const baseLoadDocs = loadDocs, baseSaveDoc = saveDoc, baseDeleteDoc = deleteDoc;
+loadDocs = async () => {
+  await baseLoadDocs();
+  const s = $('eSub').value, list = shared.docs.filter(d => d.section === 'E-Lesson' && (!s || d.subject === s));
+  if (list.length) { $('docList').querySelector('.empty')?.remove(); $('docList').insertAdjacentHTML('afterbegin', linkRows(list)); }
+  $('adminDocs').insertAdjacentHTML('afterbegin', linkRows(shared.docs, true));
+};
+$('eSub').onchange = loadDocs;
+saveDoc = async () => {
+  if (!isAdmin) return;
+  if (!$('dUrl').value.trim()) return baseSaveDoc();
+  const u = link($('dUrl').value.trim()), title = $('dName').value.trim();
+  if (!title || !u) return alert('Add a title and an https link.');
+  if (await saveShared({...shared, docs:[...shared.docs, {id:uid(), section:$('dSec').value, subject:$('dSub').value, title, url:u.href}]})) { $('dName').value = $('dUrl').value = ''; loadDocs(); alert('Link shared with students.'); }
+};
+deleteDoc = async id => {
+  if (!shared.docs.some(d => d.id === id)) return baseDeleteDoc(id);
+  if (isAdmin && confirm('Delete this link?') && await saveShared({...shared, docs:shared.docs.filter(d => d.id !== id)})) loadDocs();
+};
+
+/* drop-down menu */
+INFO.about = 'Circle of Knowledge Educational Consultancy. Empowering Minds. Shaping Futures.';
+$('i_phone').closest('.field').insertAdjacentHTML('beforebegin','<div class="field"><label for="i_about">About COK</label><textarea id="i_about" rows="5"></textarea></div>');
+document.querySelector('main').insertAdjacentHTML('beforeend','<section id="page-info" class="page"><div class="section-title"><h2 id="infoTitle"></h2></div><div class="card" id="infoBody"></div></section>');
+const MENU = {jamb:'JAMB IBASS Syllabus', ssce:'SSCE Syllabus', notes:'COK Lesson Plans / Notes', about:'About COK', settings:'Settings', students:'Students Panel', admin:'Admin Panel'};
+document.querySelector('[onclick="logout()"]').insertAdjacentHTML('beforebegin','<button id="menuBtn" aria-label="Menu" onclick="$(\'menu\').hidden=!$(\'menu\').hidden">☰ Menu</button>');
+document.body.insertAdjacentHTML('beforeend', '<div id="menu" class="card" hidden>' + Object.entries(MENU).map(([k,v]) => `<button class="btn-light" data-m="${k}" onclick="openMenu('${k}')">${v}</button>`).join('') + '</div>');
+const external = (url, text) => `<p><a href="${url}" target="_blank" rel="noopener">${text}</a></p>`;
+async function openMenu(k) {
+  $('menu').hidden = true;
+  if (k === 'admin') return showPage('admin');
+  const sec = {jamb:'JAMB Syllabus', ssce:'SSCE Syllabus', notes:'Lesson Plan / Note'}[k];
+  let html = '';
+  if (sec) html = (k === 'jamb' ? external('https://ibass.jamb.gov.ng','Open official JAMB IBASS') : k === 'ssce' ? external('https://www.waecnigeria.org','WAEC Nigeria website') + external('https://www.neco.gov.ng','NECO website') : '')
+    + (linkRows(shared.docs.filter(d => d.section === sec)) || '<p class="hint">COK has not added links here yet.</p>');
+  if (k === 'about') { const d = info(); html = `<p style="white-space:pre-line">${esc([d.about, d.phone, d.email, d.address].filter(Boolean).join('\n\n'))}</p>`; }
+  if (k === 'settings') html = '<div class="field"><label for="newPw">New password (at least 8 characters)</label><input id="newPw" type="password"></div><button class="btn-primary" onclick="changePassword()">Change password</button>';
+  if (k === 'students' && !isAdmin) html = `<img src="${user.photo}" alt="" width="90"><p>` + [['Name',user.name],['Phone',user.phone],['Department',user.department],['Course',user.course],['Subjects',(user.subjects || []).join(', ')],['Institution',user.institution]].map(([a,b]) => `<b>${a}:</b> ${esc(b || '-')}`).join('<br>') + '</p>';
+  $('infoTitle').textContent = MENU[k]; $('infoBody').innerHTML = html; showPage('info');
+  if (k === 'students' && isAdmin) {
+    try { const s = await fs.collection('users').get();
+      $('infoBody').innerHTML = `<p class="hint">${s.docs.length} registered student(s)</p>` + s.docs.map(d => d.data()).map(u => `<div class="row"><b>${esc(u.name)}</b><br>${esc(u.phone)}<br>${esc(u.department || '-')}, ${esc(u.course || '-')}</div>`).join('');
+    } catch(e) { cloudError(e); }
+  }
+}
+async function changePassword() {
+  if ($('newPw').value.length < 8) return alert('Use at least 8 characters.');
+  try { await auth.currentUser.updatePassword($('newPw').value); $('newPw').value = ''; alert('Password changed.'); }
+  catch(e) { alert('Could not change it. Log out, log in again, then retry.'); }
+}
+const startWithMenu = startApp;
+startApp = u => { startWithMenu(u); document.querySelector('[data-m="admin"]').hidden = !isAdmin; };
+
+/* calculator only inside practice and mock exams */
+const hideCalc = () => { $('calc').hidden = true; $('cOut').value = ''; };
+const baseRender = renderExam;
+renderExam = area => { baseRender(area); $(area).insertAdjacentHTML('afterbegin', `<div style="text-align:right;margin-bottom:8px"><button class="btn-gold" onclick="$('calc').hidden=!$('calc').hidden">Calculator</button></div>`); };
+const baseSubmit = submitExam;
+submitExam = (id, auto) => { baseSubmit(id, auto); if (!$(id).textContent.includes('Calculator')) hideCalc(); };
+const baseShow = showPage;
+showPage = id => { hideCalc(); $('menu').hidden = true; baseShow(id); };
+</script>
+<script>
+/* ===== CALCULATOR PINNED ABOVE THE QUESTION; COK DETAILS ON WELCOME PAGES ===== */
+const calcBox = $('calc');
+['practiceArea','mockArea'].forEach(a => $(a).insertAdjacentHTML('beforebegin', `<div id="${a}Slot"></div>`));
+function toggleCalc(area) {
+  const slot = $(area + 'Slot');
+  if (calcBox.parentNode !== slot) { slot.appendChild(calcBox); calcBox.hidden = false; }
+  else calcBox.hidden = !calcBox.hidden;
+  if (!calcBox.hidden) slot.scrollIntoView({block:'start'});
+}
+const renderWithFloating = renderExam;
+renderExam = area => { renderWithFloating(area); $(area).firstElementChild.querySelector('button').onclick = () => toggleCalc(area); };
+
+function cokDetails() {
+  const d = info();
+  return `<b>Circle of Knowledge Educational Consultancy</b><br>${esc([d.about === INFO.about ? 'Empowering Minds. Shaping Futures.' : d.about, d.phone, d.email, d.address].filter(Boolean).join('\n'))}`;
+}
+$('authLogin').insertAdjacentHTML('afterend', '<div id="loginCok" class="cok"></div>');
+$('page-home').insertAdjacentHTML('beforeend', '<div id="homeCok" class="card cok"></div>');
+const showCok = () => { $('loginCok').innerHTML = $('homeCok').innerHTML = cokDetails(); };
+showCok();
+fs.doc('content/info').get().then(d => { if (d.exists) { localWrite('cok_info', d.data()); showCok(); } }).catch(() => {});
+const startWithCok = startApp;
+startApp = u => { startWithCok(u); showCok(); };
+</script>
+<script>
+/* ===== MORE MENU ITEMS, SMARTER IMPORT, ADMIN TILES ===== */
+const ALIAS = {english:'Use of English', useofenglish:'Use of English', englishlanguage:'Use of English', maths:'Mathematics', math:'Mathematics', generalmathematics:'Mathematics', phy:'Physics', chem:'Chemistry', bio:'Biology', econs:'Economics', econ:'Economics', govt:'Government', lit:'Literature', literatureinenglish:'Literature', crk:'CRS', christianreligiousstudies:'CRS', irk:'IRS', islamicstudies:'IRS', islamicreligiousstudies:'IRS', account:'Accounting', accounts:'Accounting', financialaccounting:'Accounting', principlesofaccounts:'Accounting', agric:'Agricultural Science', agriculture:'Agricultural Science', geo:'Geography'};
+const key = t => String(t).toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');
+const baseParse = parseQuestions;
+parseQuestions = raw => {
+  const out = baseParse(raw.replace(/^[ \t]*(subject|topic|exam)[ \t]*[:\-–][ \t]*(.*?)[ \t]*$/gim, (m, label, val) =>
+    `${label.toUpperCase()}: ${label.toLowerCase() === 'subject' ? ALIAS[key(val)] || SUBJECTS.find(s => key(s) === key(val)) || val : val}`));
+  out.good.forEach(q => q.topic = (SYL[q.subject] || []).find(t => key(t) === key(q.topic)) || q.topic.trim());
+  return out;
+};
+importText = raw => {
+  if (!isAdmin) return false;
+  const {good, skipped} = parseQuestions(raw), id = q => (q.exam || 'JAMB UTME') + q.subject + '|' + q.text;
+  const seen = new Set(bank.map(id)), add = good.filter(q => !seen.has(id(q)) && seen.add(id(q)));
+  if (!add.length) { alert(`Nothing new to add. ${good.length} duplicate(s), ${skipped} incomplete or unknown subject.`); return false; }
+  const groups = {}; add.forEach(q => { const g = `${q.exam}, ${q.subject}, ${q.topic}`; groups[g] = (groups[g] || 0) + 1; });
+  if (!confirm(`Add ${add.length} question(s)?\n` + Object.entries(groups).map(([g,n]) => `${g}: ${n}`).join('\n') + `\nSkipping ${good.length - add.length} duplicate(s), ${skipped} incomplete.`)) return false;
+  const next = [...bank, ...add]; if (!write('cok_bank', next)) return false;
+  bank = next; renderBank(); return true;
+};
+
+/* question bank: filter by exam and topic too */
+$('bankSub').closest('.field').insertAdjacentHTML('beforebegin', fieldSelect('Examination','bankExam',EXAMS));
+$('bankSub').closest('.field').insertAdjacentHTML('afterend', '<div class="field"><label for="bankTopic">Topic</label><select id="bankTopic"></select></div>');
+renderBank = () => {
+  const s = $('bankSub').value, e = $('bankExam').value, f = $('bankFind').value.toLowerCase(), keep = $('bankTopic').value;
+  let list = bank.filter(q => examOf(q) === e && (!s || q.subject === s));
+  const topics = [...new Set(list.map(q => q.topic))].sort();
+  $('bankTopic').innerHTML = '<option value="">All topics</option>' + topics.map(t => `<option>${esc(t)}</option>`).join('');
+  if (topics.includes(keep)) $('bankTopic').value = keep;
+  const t = $('bankTopic').value;
+  list = list.filter(q => (!t || q.topic === t) && (q.text + ' ' + q.topic).toLowerCase().includes(f));
+  $('bankList').innerHTML = `<p class="hint">${list.length} question(s)${list.length > 50 ? ', showing 50' : ''}</p>` + list.slice(0,50).map(q => `<div class="row"><b>${esc(q.subject)}, ${esc(q.topic)}</b><br>${esc(q.text)} (Answer ${q.answer})<br><button class="btn-light" onclick="editQ('${q.id}')">Edit</button><button class="btn-danger" onclick="deleteQ('${q.id}')">Delete</button></div>`).join('');
+};
+$('bankSub').onchange = $('bankExam').onchange = $('bankTopic').onchange = () => renderBank();
+$('bankFind').oninput = () => renderBank();
+
+/* admin tiles */
+const adminPage = $('page-admin');
+adminPage.insertAdjacentHTML('beforeend', `<div class="card" data-tile="Announcements"><div class="field"><label for="newsText">New announcement</label><textarea id="newsText" rows="4"></textarea></div><button class="btn-primary" onclick="postNews()">Post to students</button><div id="newsAdmin"></div></div>
+<div class="card" data-tile="Timetable"><div class="field"><label for="ttText">Class timetable (one class per line)</label><textarea id="ttText" rows="8"></textarea></div><button class="btn-primary" onclick="saveTimetable()">Save timetable</button></div>`);
+const NAMES = {'Add a question':'Add Question','Bulk import':'Import Exams','Welcome message':'COK Details','Question bank':'Question Bank','Upload an e-lesson':'E-Lessons','Add a formula':'Formulas','Upload a video':'Video Lessons'};
+const cards = [...adminPage.querySelectorAll(':scope > .card')];
+cards.forEach(c => c.dataset.tile ||= NAMES[Object.keys(NAMES).find(k => c.querySelector('h3').textContent.startsWith(k))]);
+const order = ['Import Exams','Add Question','Question Bank','E-Lessons','Video Lessons','Formulas','Announcements','Timetable','COK Details'];
+adminPage.querySelector('.section-title').insertAdjacentHTML('afterend', '<div id="tiles">' + order.map(n => `<button class="card" onclick="openTile('${n}')">${n}</button>`).join('') + '</div><button id="tileBack" class="btn-light" onclick="openTile()">← All admin tools</button>');
+function openTile(name) {
+  cards.forEach(c => c.hidden = c.dataset.tile !== name);
+  $('tiles').hidden = !!name; $('tileBack').hidden = !name;
+  if (name === 'Announcements') listNews();
+  if (name === 'Timetable') $('ttText').value = shared.timetable || '';
+}
+const baseEdit = editQ;
+editQ = id => { openTile('Add Question'); baseEdit(id); };
+const newsRows = admin => (shared.news || []).map(n => `<div class="row"><b>${esc(n.date)}</b><br><span style="white-space:pre-line">${esc(n.text)}</span>${admin ? `<br><button class="btn-danger" onclick="deleteNews('${n.id}')">Delete</button>` : ''}</div>`).join('');
+function listNews() { $('newsAdmin').innerHTML = newsRows(true); }
+async function postNews() {
+  const text = $('newsText').value.trim(); if (!isAdmin || !text) return;
+  if (await saveShared({...shared, news:[{id:uid(), date:new Date().toLocaleDateString('en-GB'), text}, ...(shared.news || [])].slice(0,30)})) { $('newsText').value = ''; listNews(); alert('Announcement posted.'); }
+}
+async function deleteNews(id) { if (isAdmin && confirm('Delete?') && await saveShared({...shared, news:shared.news.filter(n => n.id !== id)})) listNews(); }
+async function saveTimetable() { if (isAdmin && await saveShared({...shared, timetable:$('ttText').value.trim()})) alert('Timetable saved.'); }
+
+/* new menu items */
+const EXTRA = {news:'Announcements', contact:'Contact Us', timetable:'Class Timetable', results:'My Results', help:'Help / FAQ', board:'Leaderboard'};
+Object.assign(MENU, EXTRA);
+$('menu').insertAdjacentHTML('beforeend', Object.entries(EXTRA).map(([k,v]) => `<button class="btn-light" data-m="${k}" onclick="openMenu('${k}')">${v}</button>`).join(''));
+const baseMenu = openMenu;
+openMenu = async k => {
+  if (!EXTRA[k]) return baseMenu(k);
+  const d = info(), phone = d.phone.replace(/\D/g,'');
+  let html = '';
+  if (k === 'news') html = newsRows() || '<p class="hint">No announcements yet.</p>';
+  if (k === 'timetable') html = `<p style="white-space:pre-line">${esc(shared.timetable || 'No timetable yet.')}</p>`;
+  if (k === 'contact') html = phone ? external('tel:' + phone, 'Call ' + phone) + external('https://wa.me/' + phone.replace(/^0/,'234'), 'Chat on WhatsApp') + (d.email ? external('mailto:' + esc(d.email), esc(d.email)) : '') + `<p>${esc(d.address)}</p>` : '<p class="hint">Contact details have not been added yet.</p>';
+  if (k === 'results') html = (db.attempts || []).slice().reverse().map(a => `<div class="row"><b>${esc(a.subject)}</b> (${esc(a.type)})<br>${a.correct} of ${a.total}, ${a.score}%<br>${esc(a.date)}</div>`).join('') || '<p class="hint">No results yet.</p>';
+  if (k === 'help') html = ['How do I practise? Open Practice, choose the examination, subject and topic, then start.','How do I take a mock? Open Mock and choose a subject, or the full UTME mock.','Where are lessons? Open Video Class or E-Lesson.','New questions or lessons missing? Tap Exit and log in again.','Forgot your password? Contact COK.'].map(t => `<div class="row">${t}</div>`).join('');
+  $('menu').hidden = true; $('infoTitle').textContent = EXTRA[k]; $('infoBody').innerHTML = html; showPage('info');
+  if (k === 'board') {
+    try { const s = await fs.collection('leaderboard').get();
+      $('infoBody').innerHTML = s.docs.map(x => x.data()).sort((a,b) => b.points - a.points).slice(0,20).map((r,i) => `<div class="row">${i+1}. <b>${esc(r.name)}</b>: ${Number(r.points)} correct answers</div>`).join('') || '<p class="hint">No scores yet.</p>';
+    } catch(e) { $('infoBody').innerHTML = '<p class="hint">Leaderboard is not available yet.</p>'; }
+  }
+};
+const submitWithBoard = submitExam;
+submitExam = (id, auto) => {
+  const before = (db.attempts || []).length;
+  submitWithBoard(id, auto);
+  if (isAdmin || !auth.currentUser || db.attempts.length === before) return;
+  const points = db.attempts.reduce((n,a) => n + a.correct, 0), [first, ...rest] = user.name.split(' ');
+  fs.doc('leaderboard/' + auth.currentUser.uid).set({name:first + (rest.length ? ' ' + rest.at(-1)[0] + '.' : ''), points}).catch(() => {});
+};
+const startWithTiles = startApp;
+startApp = u => {
+  openTile(); startWithTiles(u);
+  $('homeNews')?.remove();
+  if (shared.news?.length) $('homeCok').insertAdjacentHTML('beforebegin', `<div id="homeNews" class="card"><b>Latest announcement</b><br>${esc(shared.news[0].text)}</div>`);
+};
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+:root{color-scheme:light;--navy:#0f1f44;--gold:#c9a23f;--bg:#f8f6f1;--card:#fff;--ink:#152238;--muted:#667085;--line:#e9e4d8;--accent:#0f1f44;--soft:#f3ecd9}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b1224;--card:#141d35;--ink:#eef1f8;--muted:#a3aec6;--line:#26314f;--accent:#e7c56a;--soft:#232e4d}}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:15px}
+.card,.stat,.q-card,.option,.exam-header,.login-card{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 18px rgba(15,31,68,.06)}
+.card{margin-bottom:12px}
+.field label,.section-title button,.section-title a,.login-card h1,.stat strong{color:var(--accent)}
+.field input,.field select,textarea,#cOut{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;min-height:46px}
+.btn-primary{background:var(--navy);color:#fff;border:1px solid var(--gold)}
+.btn-light{background:var(--soft);color:var(--accent)}
+.btn-outline{background:var(--card);color:var(--accent);border:1px solid var(--line)}
+.topbar{border-bottom:3px solid var(--gold)}
+.hero{background:linear-gradient(135deg,#0f1f44,#27447f);border:1px solid var(--gold);display:flex;gap:14px;align-items:center}
+.hero::after,.hero-actions{display:none}
+.hero img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.quick button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:14px 4px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
+svg.i{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.quick svg{color:var(--gold)}
+.bottom-nav{background:var(--card);border-color:var(--line)}
+.bottom-nav button{font-size:11px;color:var(--muted)}
+.bottom-nav button.active{background:var(--soft);color:var(--accent)}
+.seg{display:flex;gap:6px;background:var(--soft);padding:5px;border-radius:14px;margin-bottom:12px}
+.seg button{flex:1;background:transparent;color:var(--muted);padding:9px}
+.seg button.on{background:var(--card);color:var(--accent)}
+.exam-header{padding:12px 14px;position:sticky;top:66px;z-index:15}
+.option{display:block;padding:15px;margin-bottom:9px;font-size:15px;box-shadow:none}
+.option:has(input:checked){border:2px solid var(--gold);background:var(--soft)}
+.q-nav button{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.q-nav button.answered{background:var(--navy);color:#fff}.q-nav button.current{border:2px solid var(--gold)}.q-nav button.flagged{background:var(--gold);color:#0f1f44}
+.steps{text-align:center;font-weight:700;color:var(--accent);margin-bottom:14px}
+</style>
+<script>
+/* ===== NAVY AND GOLD INTERFACE ===== */
+const ICONS = {home:'M3 11l9-8 9 8M5 10v10h14V10', practice:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4', mock:'M12 8v5l3 2M12 21a8 8 0 100-16 8 8 0 000 16zM9 2h6', video:'M4 4h12a4 4 0 014 4v12H8a4 4 0 01-4-4zM10 9l5 3-5 3z', progress:'M4 20V10M10 20V4M16 20v-7M22 20H2', admin:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z', formula:'M17 4H7l6 8-6 8h10', board:'M8 4h8v5a4 4 0 01-8 0zM8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4M12 13v4M8 21h8'};
+const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
+document.querySelectorAll('.bottom-nav button').forEach(b => {
+  const p = b.dataset.page;
+  if (p === 'elesson') b.style.display = 'none';
+  else b.innerHTML = icon(p) + (p === 'video' ? 'Lessons' : p[0].toUpperCase() + p.slice(1));
+});
+['video','elesson'].forEach(page => $('page-' + page).insertAdjacentHTML('afterbegin', `<div class="seg"><button class="${page === 'video' ? 'on' : ''}" onclick="showPage('video')">Video Class</button><button class="${page === 'elesson' ? 'on' : ''}" onclick="showPage('elesson')">E-Lesson</button></div>`));
+const showPlain = showPage;
+showPage = id => { showPlain(id); if (id === 'elesson' || id === 'formula') document.querySelector('.bottom-nav [data-page="video"]').classList.add('active'); };
+
+const hero = document.querySelector('.hero');
+hero.insertAdjacentHTML('afterbegin','<img id="heroPhoto" alt="">');
+hero.querySelector('p').textContent = 'Practise daily and track your progress.';
+hero.insertAdjacentHTML('afterend', '<div class="quick">' + [['practice','Practice',"showPage('practice')"],['mock','Mock Exam',"showPage('mock')"],['video','Lessons',"showPage('video')"],['formula','Formulas',"showPage('formula')"],['progress','My Results',"openMenu('results')"],['board','Leaderboard',"openMenu('board')"]].map(([i,t,a]) => `<button onclick="${a}">${icon(i)}${t}</button>`).join('') + '</div>');
+const startPlain = startApp;
+startApp = u => { startPlain(u); $('heroPhoto').src = u.photo || 'cok-logo.jpg'; };
+
+/* registration in three steps */
+const reg = $('authReg'), create = reg.querySelector('.btn-primary'), back = reg.querySelector('.btn-outline');
+const groups = [['rName','rPhone','rEmail','rGender','rDob'], ['rState','rLga','rInst','rJamb','rDept','rCourse','rs2','rs3','rs4'], ['rPhoto','rPass','rPass2']];
+const hint = reg.querySelector('.hint');
+const steps = groups.map(ids => { const d = document.createElement('div'); ids.forEach(i => { if (i === 'rs2') d.append(hint); d.append($(i).closest('.field')); }); return d; });
+let step = 0;
+reg.prepend(Object.assign(document.createElement('p'), {className:'steps', id:'stepText'}), ...steps);
+create.insertAdjacentHTML('beforebegin','<button class="btn-primary" id="nextStep">Next</button><button class="btn-light" id="prevStep">Previous</button>');
+function goStep(n) {
+  step = n; steps.forEach((d,i) => d.hidden = i !== n);
+  $('stepText').textContent = `Step ${n+1} of 3: ` + ['About you','Your studies','Photo and password'][n];
+  $('prevStep').hidden = n === 0; $('nextStep').hidden = n === 2; create.hidden = n !== 2;
+}
+$('nextStep').onclick = () => goStep(step + 1); $('prevStep').onclick = () => goStep(step - 1);
+back.addEventListener('click', () => goStep(0));
+const logoutPlain = logout;
+logout = async () => { await logoutPlain(); goStep(0); };
+goStep(0);
+</script>
+</body>
+</html>
