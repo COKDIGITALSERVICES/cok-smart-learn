@@ -391,13 +391,17 @@ textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);borde
 #calc{position:fixed;right:12px;bottom:128px;z-index:30;width:min(300px,calc(100% - 24px));max-height:65vh;overflow:auto;box-shadow:0 10px 40px #0005}
 #cOut{width:100%;text-align:right;font-size:20px;padding:10px;margin-bottom:8px}
 .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.keys button{padding:10px 0}
+#calcBtn{display:none}#calc{top:70px;bottom:auto}
+#menu{position:fixed;top:64px;right:10px;z-index:40;width:240px;max-height:75vh;overflow:auto;box-shadow:0 10px 40px #0005}
+#menu button{width:100%;margin-bottom:6px;text-align:left}
+#menuBtn{margin-right:6px;padding:7px 10px;font-size:12px;border-radius:10px;border:1px solid #ffffff40;background:transparent;color:#fff}
 </style>
 </head>
 <body>
 
 <!-- LOGIN -->
 <div class="login-screen" id="loginScreen"><div class="login-card">
-<div class="login-logo"><img src="cok-logo.jpg" alt="COK"></div><h1>COK SMART LEARN</h1><p class="tag">JAMB preparation · online version 4</p>
+<div class="login-logo"><img src="cok-logo.jpg" alt="COK"></div><h1>COK SMART LEARN</h1><p class="tag">JAMB preparation · online version 5</p>
 <div id="authLogin"><div class="field"><label for="liPhone">Phone number</label><input id="liPhone" type="tel" ></div><div class="field"><label for="liPass">Password</label><input id="liPass" type="password" ></div>
 <button class="btn-primary" onclick="login()">Log in</button>
 <button class="btn-light" onclick="authView('authReg')">Register as a new student</button>
@@ -1504,6 +1508,117 @@ renderHome = () => { baseHome(); if (user.subjects) [...$('homeSubjects').childr
 /* syllabus list in E-Lesson */
 $('docList').insertAdjacentHTML('beforebegin','<div id="syllabus"></div>');
 $('eSub').addEventListener('change', () => { const t = SYL[$('eSub').value]; $('syllabus').innerHTML = t ? `<div class="row"><b>Syllabus topics</b><br>${t.join('<br>')}</div>` : ''; });
+</script>
+<script>
+/* ===== SHARED LINKS, DROP-DOWN MENU, EXAM CALCULATOR ===== */
+let shared = {videos:[], docs:[]};
+const link = u => { try { const x = new URL(u); return x.protocol === 'https:' ? x : null; } catch(e) { return null; } };
+const embed = u => {
+  const x = new URL(u), yt = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/), gd = x.hostname === 'drive.google.com' && u.match(/\/d\/([\w-]+)|[?&]id=([\w-]+)/);
+  return yt ? 'https://www.youtube.com/embed/' + yt[1] : gd ? `https://drive.google.com/file/d/${gd[1] || gd[2]}/preview` : null;
+};
+const basePull = pullContent;
+pullContent = async () => {
+  await basePull();
+  const d = await fs.doc('content/lessons').get();
+  shared = {videos:[], docs:[], ...(d.exists ? d.data() : {})};
+};
+async function saveShared(next) {
+  try { await fs.doc('content/lessons').set(next); shared = next; return true; } catch(e) { cloudError(e); return false; }
+}
+
+/* video lessons */
+const baseLoadVideos = loadVideos, baseSaveVideo = saveVideo, baseDeleteVideo = deleteVideo, basePlay = playVideo;
+loadVideos = async () => {
+  await baseLoadVideos();
+  videos = [...shared.videos, ...videos];
+  fillTopics();
+  $('adminVideos').innerHTML = videos.map(v => `<div class="row">${esc(v.subject)}: ${esc(v.title)} (${v.file ? 'this device only' : 'shared'})<br><button class="btn-danger" onclick="deleteVideo('${v.id}')">Delete</button></div>`).join('');
+};
+saveVideo = async () => {
+  if (!isAdmin) return;
+  if ($('vFile').files[0]) return baseSaveVideo();
+  const v = {id:uid(), subject:$('vSub').value, topic:$('vTop').value.trim(), title:$('vName').value.trim(), desc:$('vDesc').value.trim()}, u = link($('vUrl').value.trim());
+  if (!v.topic || !v.title || !u) return alert('Add a topic, title and an https link.');
+  if (await saveShared({...shared, videos:[...shared.videos, {...v, url:u.href}]})) { ['vTop','vName','vDesc','vUrl'].forEach(i => $(i).value = ''); loadVideos(); alert('Video link shared with students.'); }
+};
+deleteVideo = async id => {
+  if (!shared.videos.some(v => v.id === id)) return baseDeleteVideo(id);
+  if (isAdmin && confirm('Delete this lesson?') && await saveShared({...shared, videos:shared.videos.filter(v => v.id !== id)})) loadVideos();
+};
+playVideo = id => {
+  const v = videos.find(x => x.id === id), src = v.url && embed(v.url);
+  if (!src) return basePlay(id);
+  $('player').innerHTML = `<div class="card"><h3>${esc(v.title)}</h3><iframe src="${src}" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0"></iframe><p><a href="${v.url}" target="_blank" rel="noopener">Open in a new tab</a></p></div>`;
+  $('player').scrollIntoView();
+};
+
+/* e-lessons, notes and syllabus links */
+const SECTIONS = ['E-Lesson','Lesson Plan / Note','JAMB Syllabus','SSCE Syllabus'];
+$('dName').closest('.field').insertAdjacentHTML('beforebegin', fieldSelect('Section','dSec',SECTIONS));
+$('dFile').closest('.field').insertAdjacentHTML('afterend', '<div class="field"><label for="dUrl">Or a Google Drive or web link (shared with all students)</label><input id="dUrl" type="url" placeholder="https://"></div>');
+const linkRows = (list, admin) => list.map(d => `<div class="row"><b>${esc(d.title)}</b><br>${esc(d.section)}, ${esc(d.subject)}<br><a href="${d.url}" target="_blank" rel="noopener">Open</a>${admin ? `<br><button class="btn-danger" onclick="deleteDoc('${d.id}')">Delete</button>` : ''}</div>`).join('');
+const baseLoadDocs = loadDocs, baseSaveDoc = saveDoc, baseDeleteDoc = deleteDoc;
+loadDocs = async () => {
+  await baseLoadDocs();
+  const s = $('eSub').value, list = shared.docs.filter(d => d.section === 'E-Lesson' && (!s || d.subject === s));
+  if (list.length) { $('docList').querySelector('.empty')?.remove(); $('docList').insertAdjacentHTML('afterbegin', linkRows(list)); }
+  $('adminDocs').insertAdjacentHTML('afterbegin', linkRows(shared.docs, true));
+};
+$('eSub').onchange = loadDocs;
+saveDoc = async () => {
+  if (!isAdmin) return;
+  if (!$('dUrl').value.trim()) return baseSaveDoc();
+  const u = link($('dUrl').value.trim()), title = $('dName').value.trim();
+  if (!title || !u) return alert('Add a title and an https link.');
+  if (await saveShared({...shared, docs:[...shared.docs, {id:uid(), section:$('dSec').value, subject:$('dSub').value, title, url:u.href}]})) { $('dName').value = $('dUrl').value = ''; loadDocs(); alert('Link shared with students.'); }
+};
+deleteDoc = async id => {
+  if (!shared.docs.some(d => d.id === id)) return baseDeleteDoc(id);
+  if (isAdmin && confirm('Delete this link?') && await saveShared({...shared, docs:shared.docs.filter(d => d.id !== id)})) loadDocs();
+};
+
+/* drop-down menu */
+INFO.about = 'Circle of Knowledge Educational Consultancy. Empowering Minds. Shaping Futures.';
+$('i_phone').closest('.field').insertAdjacentHTML('beforebegin','<div class="field"><label for="i_about">About COK</label><textarea id="i_about" rows="5"></textarea></div>');
+document.querySelector('main').insertAdjacentHTML('beforeend','<section id="page-info" class="page"><div class="section-title"><h2 id="infoTitle"></h2></div><div class="card" id="infoBody"></div></section>');
+const MENU = {jamb:'JAMB IBASS Syllabus', ssce:'SSCE Syllabus', notes:'COK Lesson Plans / Notes', about:'About COK', settings:'Settings', students:'Students Panel', admin:'Admin Panel'};
+document.querySelector('[onclick="logout()"]').insertAdjacentHTML('beforebegin','<button id="menuBtn" aria-label="Menu" onclick="$(\'menu\').hidden=!$(\'menu\').hidden">☰ Menu</button>');
+document.body.insertAdjacentHTML('beforeend', '<div id="menu" class="card" hidden>' + Object.entries(MENU).map(([k,v]) => `<button class="btn-light" data-m="${k}" onclick="openMenu('${k}')">${v}</button>`).join('') + '</div>');
+const external = (url, text) => `<p><a href="${url}" target="_blank" rel="noopener">${text}</a></p>`;
+async function openMenu(k) {
+  $('menu').hidden = true;
+  if (k === 'admin') return showPage('admin');
+  const sec = {jamb:'JAMB Syllabus', ssce:'SSCE Syllabus', notes:'Lesson Plan / Note'}[k];
+  let html = '';
+  if (sec) html = (k === 'jamb' ? external('https://ibass.jamb.gov.ng','Open official JAMB IBASS') : k === 'ssce' ? external('https://www.waecnigeria.org','WAEC Nigeria website') + external('https://www.neco.gov.ng','NECO website') : '')
+    + (linkRows(shared.docs.filter(d => d.section === sec)) || '<p class="hint">COK has not added links here yet.</p>');
+  if (k === 'about') { const d = info(); html = `<p style="white-space:pre-line">${esc([d.about, d.phone, d.email, d.address].filter(Boolean).join('\n\n'))}</p>`; }
+  if (k === 'settings') html = '<div class="field"><label for="newPw">New password (at least 8 characters)</label><input id="newPw" type="password"></div><button class="btn-primary" onclick="changePassword()">Change password</button>';
+  if (k === 'students' && !isAdmin) html = `<img src="${user.photo}" alt="" width="90"><p>` + [['Name',user.name],['Phone',user.phone],['Department',user.department],['Course',user.course],['Subjects',(user.subjects || []).join(', ')],['Institution',user.institution]].map(([a,b]) => `<b>${a}:</b> ${esc(b || '-')}`).join('<br>') + '</p>';
+  $('infoTitle').textContent = MENU[k]; $('infoBody').innerHTML = html; showPage('info');
+  if (k === 'students' && isAdmin) {
+    try { const s = await fs.collection('users').get();
+      $('infoBody').innerHTML = `<p class="hint">${s.docs.length} registered student(s)</p>` + s.docs.map(d => d.data()).map(u => `<div class="row"><b>${esc(u.name)}</b><br>${esc(u.phone)}<br>${esc(u.department || '-')}, ${esc(u.course || '-')}</div>`).join('');
+    } catch(e) { cloudError(e); }
+  }
+}
+async function changePassword() {
+  if ($('newPw').value.length < 8) return alert('Use at least 8 characters.');
+  try { await auth.currentUser.updatePassword($('newPw').value); $('newPw').value = ''; alert('Password changed.'); }
+  catch(e) { alert('Could not change it. Log out, log in again, then retry.'); }
+}
+const startWithMenu = startApp;
+startApp = u => { startWithMenu(u); document.querySelector('[data-m="admin"]').hidden = !isAdmin; };
+
+/* calculator only inside practice and mock exams */
+const hideCalc = () => { $('calc').hidden = true; $('cOut').value = ''; };
+const baseRender = renderExam;
+renderExam = area => { baseRender(area); $(area).insertAdjacentHTML('afterbegin', `<div style="text-align:right;margin-bottom:8px"><button class="btn-gold" onclick="$('calc').hidden=!$('calc').hidden">Calculator</button></div>`); };
+const baseSubmit = submitExam;
+submitExam = (id, auto) => { baseSubmit(id, auto); if (!$(id).textContent.includes('Calculator')) hideCalc(); };
+const baseShow = showPage;
+showPage = id => { hideCalc(); $('menu').hidden = true; baseShow(id); };
 </script>
 </body>
 </html>
