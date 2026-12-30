@@ -1191,7 +1191,7 @@ function renderExam(containerId) {
           <b>${k}.</b> ${esc(val)}
         </label>`).join('')}
       ${showFeedback ? `
-        <div style="margin-top:12px;padding:12px;border-radius:10px;background:${isCorrect?'#eaf6f0':'#fdeeee'};font-size:13px">
+        <div style="margin-top:12px;padding:12px;border-radius:10px;background:var(--soft);color:var(--ink);border-left:4px solid ${isCorrect?'var(--green)':'var(--red)'};font-size:13px">
           <b class="${isCorrect?'status-ok':'status-bad'}">${isCorrect ? 'Correct' : 'Wrong'}</b>
           ${!isCorrect ? ` · Correct answer: <b>${q.answer}</b>` : ''}
           ${q.explanation ? `<div style="margin-top:6px;color:var(--muted)">${esc(q.explanation)}</div>` : ''}
@@ -1278,7 +1278,7 @@ function submitExam(containerId, auto=false) {
           </div>
           <div style="margin-bottom:6px">${esc(r.q.text)}</div>
           <div style="font-size:12px;color:var(--muted)">Your answer: <b>${r.chosen||'—'}</b> · Correct: <b>${r.q.answer}</b></div>
-          ${r.q.explanation ? `<div style="margin-top:6px;padding:8px;background:#f5f7fb;border-radius:8px;font-size:12px">${esc(r.q.explanation)}</div>` : ''}
+          ${r.q.explanation ? `<div style="margin-top:6px;padding:8px;background:var(--soft);color:var(--ink);border-radius:8px;font-size:12px">${esc(r.q.explanation)}</div>` : ''}
         </div>`).join('')}
     </div>`;
 }
@@ -1754,7 +1754,7 @@ startApp = u => {
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
 :root{color-scheme:light;--navy:#0f1f44;--gold:#c9a23f;--bg:#f8f6f1;--card:#fff;--ink:#152238;--muted:#667085;--line:#e9e4d8;--accent:#0f1f44;--soft:#f3ecd9}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b1224;--card:#141d35;--ink:#eef1f8;--muted:#a3aec6;--line:#26314f;--accent:#e7c56a;--soft:#232e4d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b1224;--card:#141d35;--ink:#eef1f8;--muted:#a3aec6;--line:#26314f;--accent:#e7c56a;--soft:#232e4d}
 body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:15px}
 .card,.stat,.q-card,.option,.exam-header,.login-card{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 18px rgba(15,31,68,.06)}
 .card{margin-bottom:12px}
@@ -1822,6 +1822,75 @@ back.addEventListener('click', () => goStep(0));
 const logoutPlain = logout;
 logout = async () => { await logoutPlain(); goStep(0); };
 goStep(0);
+</script>
+<style>
+.hero{flex-direction:column;text-align:center;gap:10px}
+.hero .org{color:#e7c56a;font-weight:800;font-size:12px;letter-spacing:1px}
+.hero img{width:92px;height:92px;cursor:pointer}.hero h1{margin:0;font-size:23px}.hero p{max-width:none;margin:0}
+#heroMeta span{display:block;font-size:12px;color:#fff;margin-top:4px}
+.cok,#wContact,.topbar .avatar{display:none!important}
+.topbar{padding:10px 12px}.topbar-brand strong{white-space:nowrap}
+#menuBtn{white-space:nowrap}
+#menu h4{font-size:11px;text-transform:uppercase;color:var(--muted);margin:10px 0 6px}
+.wide{width:100%;margin-top:10px}.para{margin-bottom:10px;line-height:1.6;text-align:left}
+.legal{font-size:11px;color:var(--muted);text-align:center;margin-top:16px;line-height:1.7}.legal a{color:var(--accent)}
+#calcBtn.on{display:block}#calcBtn{right:12px;bottom:86px;box-shadow:0 6px 18px #0004}
+#calc{position:fixed;top:auto;bottom:134px;right:10px;width:250px;max-height:52vh;padding:10px}
+#calc .keys button{padding:7px 0}#calc #cOut{min-height:38px}#calc .hint{margin:4px 0 0}
+.calc-open .content{padding-bottom:60vh}
+</style>
+<script>
+/* ===== OPTIONAL THEME, HOME CARD, MENU, POLICIES, CORNER CALCULATOR ===== */
+const theme = t => { document.documentElement.dataset.theme = t; localWrite('cok_theme', t); };
+theme(read('cok_theme', 'light'));
+const OWNER = 'COK SMART LEARN is developed and operated under COK Educational Consultancy & Digital Services.';
+const para = a => a.map(t => `<p class="para">${t}</p>`).join('');
+const PAGES = {
+  about: ['About COK', para([OWNER, 'COK is the platform administrator.', 'Empowering Minds. Shaping Futures.'])],
+  privacy: ['Privacy Policy', para(['<b>What we collect:</b> your name, phone number, email, gender, date of birth, state, LGA, institution, course, JAMB number, passport photograph and study results.','<b>Why:</b> to run your account, personalise your subjects and track your progress.','<b>Storage and access:</b> data is stored with Google Firebase. COK administrators can see student profiles. The leaderboard shows signed-in users your first name, last initial and score.','<b>Your choices:</b> contact COK to see, correct or delete your data. Students under 18 should register with a parent or guardian’s permission.'])],
+  terms: ['Terms and Conditions', para([OWNER,'Give accurate details and keep your password private. One account is for one student.','Do not copy, resell or share COK learning materials without permission.','Practice scores and the syllabus summaries are study aids. They do not guarantee examination results; check official JAMB, WAEC and NECO notices.','COK may suspend accounts that misuse the platform.'])]
+};
+MENU.privacy = PAGES.privacy[0]; MENU.terms = PAGES.terms[0];
+MENU.contact = EXTRA.contact = 'Support / Contact Us';
+const GROUPS = {'My learning':['results','board','students'], 'Study resources':['jamb','ssce','notes','timetable'], 'Updates':['news'], 'Help and information':['about','help','contact','privacy','terms'], 'Account':['settings','admin']};
+$('menu').innerHTML = Object.entries(GROUPS).map(([g,ks]) => `<h4>${g}</h4>` + ks.map(k => `<button class="btn-light" data-m="${k}" onclick="openMenu('${k}')">${MENU[k]}</button>`).join('')).join('');
+const menuBefore = openMenu;
+openMenu = async k => {
+  if (PAGES[k]) { $('menu').hidden = true; $('infoTitle').textContent = PAGES[k][0]; $('infoBody').innerHTML = PAGES[k][1]; return showPage('info'); }
+  await menuBefore(k);
+  if (k === 'settings') $('infoBody').insertAdjacentHTML('beforeend', `<hr><button class="btn-light wide" onclick="theme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')">Switch light / dark mode</button><button class="btn-light wide" onclick="openMenu('about')">About COK</button>`);
+};
+
+/* About COK lives only on its own page */
+delete INFO.about;
+$('i_about').closest('.field').remove();
+
+/* home card */
+hero.innerHTML = '<div class="org">COK EDUCATIONAL CONSULTANCY CENTRE</div><img id="heroPhoto" alt="Your profile" onclick="openMenu(\'students\')"><h1 id="greet"></h1><p>COK has prepared something great ahead for you!</p><div id="heroMeta"></div>';
+document.querySelector('.quick').insertAdjacentHTML('beforeend', `<button onclick="openMenu('about')">${icon('admin')}About COK</button>`);
+function heroMeta() {
+  const a = db.attempts || [], done = a.reduce((n,x) => n + x.total, 0), right = a.reduce((n,x) => n + x.correct, 0);
+  $('heroMeta').innerHTML = isAdmin ? '' : `<span>${esc(user.department || 'Student')} · ${esc(user.course || '')}</span><span>${a.length} session(s) · ${done} questions · ${done ? Math.round(right / done * 100) : 0}% correct</span>`;
+}
+const homeBefore = renderHome; renderHome = () => { homeBefore(); heroMeta(); };
+const startBefore9 = startApp;
+startApp = u => { startBefore9(u); $('greet').textContent = `Hi ${u.name.split(' ')[0]}, ready for JAMB?`; heroMeta(); };
+
+/* calculator at the bottom right, only during an exam */
+const calcBtn = $('calcBtn');
+const calcState = on => { calcBtn.classList.toggle('on', on); if (!on) { $('calc').hidden = true; $('app').classList.remove('calc-open'); } };
+calcBtn.onclick = () => { $('calc').hidden = !$('calc').hidden; $('app').classList.toggle('calc-open', !$('calc').hidden); };
+renderExam = area => { renderWithFloating(area); calcState(true); };
+const submitBefore9 = submitExam;
+submitExam = (id, auto) => { const open = !$('calc').hidden; submitBefore9(id, auto); if ($(id).querySelector('.exam-header')) { $('calc').hidden = !open; calcState(true); } else calcState(false); };
+const showBefore9 = showPage; showPage = id => { calcState(false); showBefore9(id); };
+const logoutBefore9 = logout; logout = () => { calcState(false); return logoutBefore9(); };
+
+/* login page: ownership, policies and consent */
+$('authReg').insertAdjacentHTML('beforeend','<p class="hint">By creating an account you agree to the Terms and Privacy Policy below.</p>');
+$('loginScreen').querySelector('.login-card').insertAdjacentHTML('beforeend', `<div class="legal">${OWNER}<br>` + ['about','privacy','terms'].map(k => `<a href="#" onclick="policy('${k}');return false">${PAGES[k][0]}</a>`).join(' · ') + '</div>');
+document.body.insertAdjacentHTML('beforeend','<div class="modal" id="policy" hidden><div class="card"><h3 id="polTitle"></h3><div id="polBody"></div><button class="btn-primary" onclick="$(\'policy\').hidden=true">Close</button></div></div>');
+function policy(k) { $('polTitle').textContent = PAGES[k][0]; $('polBody').innerHTML = PAGES[k][1]; $('policy').hidden = false; }
 </script>
 </body>
 </html>
