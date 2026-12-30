@@ -407,7 +407,7 @@ textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);borde
 
 <!-- LOGIN -->
 <div class="login-screen" id="loginScreen"><div class="login-card">
-<div class="login-logo"><img src="cok-logo.jpg" alt="COK"></div><h1>COK SMART LEARN</h1><p class="tag">JAMB preparation · online version 7</p>
+<div class="login-logo"><img src="cok-logo.jpg" alt="COK"></div><h1>COK SMART LEARN</h1><p class="tag">JAMB preparation · online version 8</p>
 <div id="authLogin"><div class="field"><label for="liPhone">Phone number</label><input id="liPhone" type="tel" ></div><div class="field"><label for="liPass">Password</label><input id="liPass" type="password" ></div>
 <button class="btn-primary" onclick="login()">Log in</button>
 <button class="btn-light" onclick="authView('authReg')">Register as a new student</button>
@@ -1191,7 +1191,7 @@ function renderExam(containerId) {
           <b>${k}.</b> ${esc(val)}
         </label>`).join('')}
       ${showFeedback ? `
-        <div style="margin-top:12px;padding:12px;border-radius:10px;background:${isCorrect?'#eaf6f0':'#fdeeee'};font-size:13px">
+        <div style="margin-top:12px;padding:12px;border-radius:10px;background:var(--soft);color:var(--ink);border-left:4px solid ${isCorrect?'var(--green)':'var(--red)'};font-size:13px">
           <b class="${isCorrect?'status-ok':'status-bad'}">${isCorrect ? 'Correct' : 'Wrong'}</b>
           ${!isCorrect ? ` · Correct answer: <b>${q.answer}</b>` : ''}
           ${q.explanation ? `<div style="margin-top:6px;color:var(--muted)">${esc(q.explanation)}</div>` : ''}
@@ -1278,7 +1278,7 @@ function submitExam(containerId, auto=false) {
           </div>
           <div style="margin-bottom:6px">${esc(r.q.text)}</div>
           <div style="font-size:12px;color:var(--muted)">Your answer: <b>${r.chosen||'—'}</b> · Correct: <b>${r.q.answer}</b></div>
-          ${r.q.explanation ? `<div style="margin-top:6px;padding:8px;background:#f5f7fb;border-radius:8px;font-size:12px">${esc(r.q.explanation)}</div>` : ''}
+          ${r.q.explanation ? `<div style="margin-top:6px;padding:8px;background:var(--soft);color:var(--ink);border-radius:8px;font-size:12px">${esc(r.q.explanation)}</div>` : ''}
         </div>`).join('')}
     </div>`;
 }
@@ -1750,6 +1750,211 @@ startApp = u => {
   $('homeNews')?.remove();
   if (shared.news?.length) $('homeCok').insertAdjacentHTML('beforebegin', `<div id="homeNews" class="card"><b>Latest announcement</b><br>${esc(shared.news[0].text)}</div>`);
 };
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+:root{color-scheme:light;--navy:#0f1f44;--gold:#c9a23f;--bg:#f8f6f1;--card:#fff;--ink:#152238;--muted:#667085;--line:#e9e4d8;--accent:#0f1f44;--soft:#f3ecd9}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b1224;--card:#141d35;--ink:#eef1f8;--muted:#a3aec6;--line:#26314f;--accent:#e7c56a;--soft:#232e4d}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:15px}
+.card,.stat,.q-card,.option,.exam-header,.login-card{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 18px rgba(15,31,68,.06)}
+.card{margin-bottom:12px}
+.field label,.section-title button,.section-title a,.login-card h1,.stat strong{color:var(--accent)}
+.field input,.field select,textarea,#cOut{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;min-height:46px}
+.btn-primary{background:var(--navy);color:#fff;border:1px solid var(--gold)}
+.btn-light{background:var(--soft);color:var(--accent)}
+.btn-outline{background:var(--card);color:var(--accent);border:1px solid var(--line)}
+.topbar{border-bottom:3px solid var(--gold)}
+.hero{background:linear-gradient(135deg,#0f1f44,#27447f);border:1px solid var(--gold);display:flex;gap:14px;align-items:center}
+.hero::after,.hero-actions{display:none}
+.hero img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.quick button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:14px 4px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
+svg.i{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.quick svg{color:var(--gold)}
+.bottom-nav{background:var(--card);border-color:var(--line)}
+.bottom-nav button{font-size:11px;color:var(--muted)}
+.bottom-nav button.active{background:var(--soft);color:var(--accent)}
+.seg{display:flex;gap:6px;background:var(--soft);padding:5px;border-radius:14px;margin-bottom:12px}
+.seg button{flex:1;background:transparent;color:var(--muted);padding:9px}
+.seg button.on{background:var(--card);color:var(--accent)}
+.exam-header{padding:12px 14px;position:sticky;top:66px;z-index:15}
+.option{display:block;padding:15px;margin-bottom:9px;font-size:15px;box-shadow:none}
+.option:has(input:checked){border:2px solid var(--gold);background:var(--soft)}
+.q-nav button{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.q-nav button.answered{background:var(--navy);color:#fff}.q-nav button.current{border:2px solid var(--gold)}.q-nav button.flagged{background:var(--gold);color:#0f1f44}
+.steps{text-align:center;font-weight:700;color:var(--accent);margin-bottom:14px}
+</style>
+<script>
+/* ===== NAVY AND GOLD INTERFACE ===== */
+const ICONS = {home:'M3 11l9-8 9 8M5 10v10h14V10', practice:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4', mock:'M12 8v5l3 2M12 21a8 8 0 100-16 8 8 0 000 16zM9 2h6', video:'M4 4h12a4 4 0 014 4v12H8a4 4 0 01-4-4zM10 9l5 3-5 3z', progress:'M4 20V10M10 20V4M16 20v-7M22 20H2', admin:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z', formula:'M17 4H7l6 8-6 8h10', board:'M8 4h8v5a4 4 0 01-8 0zM8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4M12 13v4M8 21h8'};
+const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
+document.querySelectorAll('.bottom-nav button').forEach(b => {
+  const p = b.dataset.page;
+  if (p === 'elesson') b.style.display = 'none';
+  else b.innerHTML = icon(p) + (p === 'video' ? 'Lessons' : p[0].toUpperCase() + p.slice(1));
+});
+['video','elesson'].forEach(page => $('page-' + page).insertAdjacentHTML('afterbegin', `<div class="seg"><button class="${page === 'video' ? 'on' : ''}" onclick="showPage('video')">Video Class</button><button class="${page === 'elesson' ? 'on' : ''}" onclick="showPage('elesson')">E-Lesson</button></div>`));
+const showPlain = showPage;
+showPage = id => { showPlain(id); if (id === 'elesson' || id === 'formula') document.querySelector('.bottom-nav [data-page="video"]').classList.add('active'); };
+
+const hero = document.querySelector('.hero');
+hero.insertAdjacentHTML('afterbegin','<img id="heroPhoto" alt="">');
+hero.querySelector('p').textContent = 'Practise daily and track your progress.';
+hero.insertAdjacentHTML('afterend', '<div class="quick">' + [['practice','Practice',"showPage('practice')"],['mock','Mock Exam',"showPage('mock')"],['video','Lessons',"showPage('video')"],['formula','Formulas',"showPage('formula')"],['progress','My Results',"openMenu('results')"],['board','Leaderboard',"openMenu('board')"]].map(([i,t,a]) => `<button onclick="${a}">${icon(i)}${t}</button>`).join('') + '</div>');
+const startPlain = startApp;
+startApp = u => { startPlain(u); $('heroPhoto').src = u.photo || 'cok-logo.jpg'; };
+
+/* registration in three steps */
+const reg = $('authReg'), create = reg.querySelector('.btn-primary'), back = reg.querySelector('.btn-outline');
+const groups = [['rName','rPhone','rEmail','rGender','rDob'], ['rState','rLga','rInst','rJamb','rDept','rCourse','rs2','rs3','rs4'], ['rPhoto','rPass','rPass2']];
+const hint = reg.querySelector('.hint');
+const steps = groups.map(ids => { const d = document.createElement('div'); ids.forEach(i => { if (i === 'rs2') d.append(hint); d.append($(i).closest('.field')); }); return d; });
+let step = 0;
+reg.prepend(Object.assign(document.createElement('p'), {className:'steps', id:'stepText'}), ...steps);
+create.insertAdjacentHTML('beforebegin','<button class="btn-primary" id="nextStep">Next</button><button class="btn-light" id="prevStep">Previous</button>');
+function goStep(n) {
+  step = n; steps.forEach((d,i) => d.hidden = i !== n);
+  $('stepText').textContent = `Step ${n+1} of 3: ` + ['About you','Your studies','Photo and password'][n];
+  $('prevStep').hidden = n === 0; $('nextStep').hidden = n === 2; create.hidden = n !== 2;
+}
+$('nextStep').onclick = () => goStep(step + 1); $('prevStep').onclick = () => goStep(step - 1);
+back.addEventListener('click', () => goStep(0));
+const logoutPlain = logout;
+logout = async () => { await logoutPlain(); goStep(0); };
+goStep(0);
+</script>
+<style>
+.hero{flex-direction:column;text-align:center;gap:10px}
+.hero .org{color:#e7c56a;font-weight:800;font-size:12px;letter-spacing:1px}
+.hero img{width:92px;height:92px;cursor:pointer}.hero h1{margin:0;font-size:23px}.hero p{max-width:none;margin:0}
+#heroMeta span{display:block;font-size:12px;color:#fff;margin-top:4px}
+.cok,#wContact,.topbar .avatar{display:none!important}
+.topbar{padding:10px 12px}.topbar-brand strong{white-space:nowrap}
+#menuBtn{white-space:nowrap}
+#menu h4{font-size:11px;text-transform:uppercase;color:var(--muted);margin:10px 0 6px}
+.wide{width:100%;margin-top:10px}.para{margin-bottom:10px;line-height:1.6;text-align:left}
+.legal{font-size:11px;color:var(--muted);text-align:center;margin-top:16px;line-height:1.7}.legal a{color:var(--accent)}
+#calcBtn.on{display:block}#calcBtn{right:12px;bottom:86px;box-shadow:0 6px 18px #0004}
+#calc{position:fixed;top:auto;bottom:134px;right:10px;width:250px;max-height:52vh;padding:10px}
+#calc .keys button{padding:7px 0}#calc #cOut{min-height:38px}#calc .hint{margin:4px 0 0}
+.calc-open .content{padding-bottom:60vh}
+</style>
+<script>
+/* ===== OPTIONAL THEME, HOME CARD, MENU, POLICIES, CORNER CALCULATOR ===== */
+const theme = t => { document.documentElement.dataset.theme = t; localWrite('cok_theme', t); };
+theme(read('cok_theme', 'light'));
+const OWNER = 'COK SMART LEARN is developed and operated under COK Educational Consultancy & Digital Services.';
+const para = a => a.map(t => `<p class="para">${t}</p>`).join('');
+const PAGES = {
+  about: ['About COK', para([OWNER, 'COK is the platform administrator.', 'Empowering Minds. Shaping Futures.'])],
+  privacy: ['Privacy Policy', para(['<b>What we collect:</b> your name, phone number, email, gender, date of birth, state, LGA, institution, course, JAMB number, passport photograph and study results.','<b>Why:</b> to run your account, personalise your subjects and track your progress.','<b>Storage and access:</b> data is stored with Google Firebase. COK administrators can see student profiles. The leaderboard shows signed-in users your first name, last initial and score.','<b>Your choices:</b> contact COK to see, correct or delete your data. Students under 18 should register with a parent or guardian’s permission.'])],
+  terms: ['Terms and Conditions', para([OWNER,'Give accurate details and keep your password private. One account is for one student.','Do not copy, resell or share COK learning materials without permission.','Practice scores and the syllabus summaries are study aids. They do not guarantee examination results; check official JAMB, WAEC and NECO notices.','COK may suspend accounts that misuse the platform.'])]
+};
+MENU.privacy = PAGES.privacy[0]; MENU.terms = PAGES.terms[0];
+MENU.contact = EXTRA.contact = 'Support / Contact Us';
+const GROUPS = {'My learning':['results','board','students'], 'Study resources':['jamb','ssce','notes','timetable'], 'Updates':['news'], 'Help and information':['about','help','contact','privacy','terms'], 'Account':['settings','admin']};
+$('menu').innerHTML = Object.entries(GROUPS).map(([g,ks]) => `<h4>${g}</h4>` + ks.map(k => `<button class="btn-light" data-m="${k}" onclick="openMenu('${k}')">${MENU[k]}</button>`).join('')).join('');
+const menuBefore = openMenu;
+openMenu = async k => {
+  if (PAGES[k]) { $('menu').hidden = true; $('infoTitle').textContent = PAGES[k][0]; $('infoBody').innerHTML = PAGES[k][1]; return showPage('info'); }
+  await menuBefore(k);
+  if (k === 'settings') $('infoBody').insertAdjacentHTML('beforeend', `<hr><button class="btn-light wide" onclick="theme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')">Switch light / dark mode</button><button class="btn-light wide" onclick="openMenu('about')">About COK</button>`);
+};
+
+/* About COK lives only on its own page */
+delete INFO.about;
+$('i_about').closest('.field').remove();
+
+/* home card */
+hero.innerHTML = '<div class="org">COK EDUCATIONAL CONSULTANCY CENTRE</div><img id="heroPhoto" alt="Your profile" onclick="openMenu(\'students\')"><h1 id="greet"></h1><p>COK has prepared something great ahead for you!</p><div id="heroMeta"></div>';
+document.querySelector('.quick').insertAdjacentHTML('beforeend', `<button onclick="openMenu('about')">${icon('admin')}About COK</button>`);
+function heroMeta() {
+  const a = db.attempts || [], done = a.reduce((n,x) => n + x.total, 0), right = a.reduce((n,x) => n + x.correct, 0);
+  $('heroMeta').innerHTML = isAdmin ? '' : `<span>${esc(user.department || 'Student')} · ${esc(user.course || '')}</span><span>${a.length} session(s) · ${done} questions · ${done ? Math.round(right / done * 100) : 0}% correct</span>`;
+}
+const homeBefore = renderHome; renderHome = () => { homeBefore(); heroMeta(); };
+const startBefore9 = startApp;
+startApp = u => { startBefore9(u); $('greet').textContent = `Hi ${u.name.split(' ')[0]}, ready for JAMB?`; heroMeta(); };
+
+/* calculator at the bottom right, only during an exam */
+const calcBtn = $('calcBtn');
+const calcState = on => { calcBtn.classList.toggle('on', on); if (!on) { $('calc').hidden = true; $('app').classList.remove('calc-open'); } };
+calcBtn.onclick = () => { $('calc').hidden = !$('calc').hidden; $('app').classList.toggle('calc-open', !$('calc').hidden); };
+renderExam = area => { renderWithFloating(area); calcState(true); };
+const submitBefore9 = submitExam;
+submitExam = (id, auto) => { const open = !$('calc').hidden; submitBefore9(id, auto); if ($(id).querySelector('.exam-header')) { $('calc').hidden = !open; calcState(true); } else calcState(false); };
+const showBefore9 = showPage; showPage = id => { calcState(false); showBefore9(id); };
+const logoutBefore9 = logout; logout = () => { calcState(false); return logoutBefore9(); };
+
+/* login page: ownership, policies and consent */
+$('authReg').insertAdjacentHTML('beforeend','<p class="hint">By creating an account you agree to the Terms and Privacy Policy below.</p>');
+$('loginScreen').querySelector('.login-card').insertAdjacentHTML('beforeend', `<div class="legal">${OWNER}<br>` + ['about','privacy','terms'].map(k => `<a href="#" onclick="policy('${k}');return false">${PAGES[k][0]}</a>`).join(' · ') + '</div>');
+document.body.insertAdjacentHTML('beforeend','<div class="modal" id="policy" hidden><div class="card"><h3 id="polTitle"></h3><div id="polBody"></div><button class="btn-primary" onclick="$(\'policy\').hidden=true">Close</button></div></div>');
+function policy(k) { $('polTitle').textContent = PAGES[k][0]; $('polBody').innerHTML = PAGES[k][1]; $('policy').hidden = false; }
+</script>
+<style>
+.calc-slot{text-align:right}
+.calc-slot #calcBtn{position:static;box-shadow:none;margin-top:10px}
+.calc-slot #calc{position:static;margin:8px 0 0 auto;width:260px;max-height:none;text-align:left}
+.calc-open .content{padding-bottom:90px}
+.dl{display:block;text-align:center;padding:13px;border-radius:12px;text-decoration:none;font-weight:700;margin-top:10px}
+</style>
+<script>
+/* ===== TIMETABLE FILE, ABOUT COK EDITOR, CALCULATOR BELOW THE EXAM ===== */
+const TT_LIMIT = 700 * 1024;
+$('ttText').closest('.card').insertAdjacentHTML('beforeend', '<hr><div class="field"><label for="ttFile">Or upload a PDF or Word timetable (up to 700 KB)</label><input id="ttFile" type="file" accept=".pdf,.doc,.docx"></div><button class="btn-primary" onclick="uploadTimetable()">Upload file</button> <button class="btn-danger" onclick="removeTimetable()">Remove file</button><p class="hint" id="ttName"></p>');
+const ttDoc = async () => { const d = await fs.doc('content/timetable').get(); return d.exists && d.data().data ? d.data() : null; };
+const showTtName = async () => { try { const f = await ttDoc(); $('ttName').textContent = f ? 'Current file: ' + f.name : 'No file uploaded.'; } catch(e) {} };
+async function uploadTimetable() {
+  const f = $('ttFile').files[0];
+  if (!isAdmin) return;
+  if (!f || !/\.(pdf|docx?)$/i.test(f.name)) return alert('Choose a PDF or Word file.');
+  if (f.size > TT_LIMIT) return alert('This file is over 700 KB. Save a smaller PDF and try again.');
+  const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(f); });
+  try { await fs.doc('content/timetable').set({name:f.name, data}); $('ttFile').value = ''; showTtName(); alert('Timetable shared with students.'); } catch(e) { cloudError(e); }
+}
+async function removeTimetable() {
+  if (!isAdmin || !confirm('Remove the timetable file?')) return;
+  try { await fs.doc('content/timetable').set({name:'', data:''}); showTtName(); } catch(e) { cloudError(e); }
+}
+
+/* About COK editor */
+$('tiles').insertAdjacentHTML('beforeend', `<button class="card" onclick="openTile('About COK')">About COK</button>`);
+adminPage.insertAdjacentHTML('beforeend', '<div class="card" data-tile="About COK" hidden><div class="field"><label for="aboutText">About COK</label><textarea id="aboutText" rows="10"></textarea></div><button class="btn-primary" onclick="saveAbout()">Save</button></div>');
+cards.push(adminPage.lastElementChild);
+const aboutText = async () => { try { const d = await fs.doc('content/about').get(); return d.exists ? d.data().text : ''; } catch(e) { return ''; } };
+async function saveAbout() {
+  if (!isAdmin) return;
+  try { await fs.doc('content/about').set({text:$('aboutText').value.trim()}); alert('About COK saved.'); } catch(e) { cloudError(e); }
+}
+const tileBefore = openTile;
+openTile = name => {
+  tileBefore(name);
+  if (name === 'Timetable') showTtName();
+  if (name === 'About COK') aboutText().then(t => $('aboutText').value = t);
+};
+
+const menuBefore10 = openMenu;
+openMenu = async k => {
+  await menuBefore10(k);
+  if (k === 'about') { const t = await aboutText(); if (t) $('infoBody').innerHTML = `<p class="para" style="white-space:pre-line">${esc(t)}</p>` + para([OWNER, 'COK is the platform administrator.']); }
+  if (k === 'timetable') {
+    try {
+      const f = await ttDoc(); if (!f) return;
+      const bytes = Uint8Array.from(atob(f.data), c => c.charCodeAt(0));
+      const type = /\.pdf$/i.test(f.name) ? 'application/pdf' : 'application/msword';
+      if (!shared.timetable) $('infoBody').innerHTML = '';
+      const a = Object.assign(document.createElement('a'), {href:URL.createObjectURL(new Blob([bytes], {type})), download:f.name, textContent:'Download timetable: ' + f.name, className:'btn-gold dl'});
+      $('infoBody').append(a);
+    } catch(e) { cloudError(e); }
+  }
+};
+
+/* calculator sits below the exam buttons, so it covers nothing */
+['practiceArea','mockArea'].forEach(a => $(a).insertAdjacentHTML('afterend', `<div id="${a}Calc" class="calc-slot"></div>`));
+const renderBefore10 = renderExam;
+renderExam = area => { renderBefore10(area); $(area + 'Calc').append($('calcBtn'), $('calc')); };
+calcBtn.onclick = () => { $('calc').hidden = !$('calc').hidden; if (!$('calc').hidden) $('calc').scrollIntoView({block:'nearest'}); };
 </script>
 </body>
 </html>
