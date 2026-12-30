@@ -395,13 +395,19 @@ textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);borde
 #menu{position:fixed;top:64px;right:10px;z-index:40;width:240px;max-height:75vh;overflow:auto;box-shadow:0 10px 40px #0005}
 #menu button{width:100%;margin-bottom:6px;text-align:left}
 #menuBtn{margin-right:6px;padding:7px 10px;font-size:12px;border-radius:10px;border:1px solid #ffffff40;background:transparent;color:#fff}
+[id$="AreaSlot"] #calc{position:static;width:100%;max-height:none;margin-bottom:10px;box-shadow:none}
+[id$="AreaSlot"] .keys button{padding:7px 0}
+.cok{white-space:pre-line;text-align:center;font-size:13px;margin-top:14px}
+#tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#tiles button{min-height:74px;margin:0;font-weight:700;font-size:14px;color:inherit;cursor:pointer}
+#tileBack{margin-bottom:10px}
 </style>
 </head>
 <body>
 
 <!-- LOGIN -->
 <div class="login-screen" id="loginScreen"><div class="login-card">
-<div class="login-logo"><img src="cok-logo.jpg" alt="COK"></div><h1>COK SMART LEARN</h1><p class="tag">JAMB preparation · online version 5</p>
+<div class="login-logo"><img src="cok-logo.jpg" alt="COK"></div><h1>COK SMART LEARN</h1><p class="tag">JAMB preparation · online version 7</p>
 <div id="authLogin"><div class="field"><label for="liPhone">Phone number</label><input id="liPhone" type="tel" ></div><div class="field"><label for="liPass">Password</label><input id="liPass" type="password" ></div>
 <button class="btn-primary" onclick="login()">Log in</button>
 <button class="btn-light" onclick="authView('authReg')">Register as a new student</button>
@@ -1619,6 +1625,131 @@ const baseSubmit = submitExam;
 submitExam = (id, auto) => { baseSubmit(id, auto); if (!$(id).textContent.includes('Calculator')) hideCalc(); };
 const baseShow = showPage;
 showPage = id => { hideCalc(); $('menu').hidden = true; baseShow(id); };
+</script>
+<script>
+/* ===== CALCULATOR PINNED ABOVE THE QUESTION; COK DETAILS ON WELCOME PAGES ===== */
+const calcBox = $('calc');
+['practiceArea','mockArea'].forEach(a => $(a).insertAdjacentHTML('beforebegin', `<div id="${a}Slot"></div>`));
+function toggleCalc(area) {
+  const slot = $(area + 'Slot');
+  if (calcBox.parentNode !== slot) { slot.appendChild(calcBox); calcBox.hidden = false; }
+  else calcBox.hidden = !calcBox.hidden;
+  if (!calcBox.hidden) slot.scrollIntoView({block:'start'});
+}
+const renderWithFloating = renderExam;
+renderExam = area => { renderWithFloating(area); $(area).firstElementChild.querySelector('button').onclick = () => toggleCalc(area); };
+
+function cokDetails() {
+  const d = info();
+  return `<b>Circle of Knowledge Educational Consultancy</b><br>${esc([d.about === INFO.about ? 'Empowering Minds. Shaping Futures.' : d.about, d.phone, d.email, d.address].filter(Boolean).join('\n'))}`;
+}
+$('authLogin').insertAdjacentHTML('afterend', '<div id="loginCok" class="cok"></div>');
+$('page-home').insertAdjacentHTML('beforeend', '<div id="homeCok" class="card cok"></div>');
+const showCok = () => { $('loginCok').innerHTML = $('homeCok').innerHTML = cokDetails(); };
+showCok();
+fs.doc('content/info').get().then(d => { if (d.exists) { localWrite('cok_info', d.data()); showCok(); } }).catch(() => {});
+const startWithCok = startApp;
+startApp = u => { startWithCok(u); showCok(); };
+</script>
+<script>
+/* ===== MORE MENU ITEMS, SMARTER IMPORT, ADMIN TILES ===== */
+const ALIAS = {english:'Use of English', useofenglish:'Use of English', englishlanguage:'Use of English', maths:'Mathematics', math:'Mathematics', generalmathematics:'Mathematics', phy:'Physics', chem:'Chemistry', bio:'Biology', econs:'Economics', econ:'Economics', govt:'Government', lit:'Literature', literatureinenglish:'Literature', crk:'CRS', christianreligiousstudies:'CRS', irk:'IRS', islamicstudies:'IRS', islamicreligiousstudies:'IRS', account:'Accounting', accounts:'Accounting', financialaccounting:'Accounting', principlesofaccounts:'Accounting', agric:'Agricultural Science', agriculture:'Agricultural Science', geo:'Geography'};
+const key = t => String(t).toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');
+const baseParse = parseQuestions;
+parseQuestions = raw => {
+  const out = baseParse(raw.replace(/^[ \t]*(subject|topic|exam)[ \t]*[:\-–][ \t]*(.*?)[ \t]*$/gim, (m, label, val) =>
+    `${label.toUpperCase()}: ${label.toLowerCase() === 'subject' ? ALIAS[key(val)] || SUBJECTS.find(s => key(s) === key(val)) || val : val}`));
+  out.good.forEach(q => q.topic = (SYL[q.subject] || []).find(t => key(t) === key(q.topic)) || q.topic.trim());
+  return out;
+};
+importText = raw => {
+  if (!isAdmin) return false;
+  const {good, skipped} = parseQuestions(raw), id = q => (q.exam || 'JAMB UTME') + q.subject + '|' + q.text;
+  const seen = new Set(bank.map(id)), add = good.filter(q => !seen.has(id(q)) && seen.add(id(q)));
+  if (!add.length) { alert(`Nothing new to add. ${good.length} duplicate(s), ${skipped} incomplete or unknown subject.`); return false; }
+  const groups = {}; add.forEach(q => { const g = `${q.exam}, ${q.subject}, ${q.topic}`; groups[g] = (groups[g] || 0) + 1; });
+  if (!confirm(`Add ${add.length} question(s)?\n` + Object.entries(groups).map(([g,n]) => `${g}: ${n}`).join('\n') + `\nSkipping ${good.length - add.length} duplicate(s), ${skipped} incomplete.`)) return false;
+  const next = [...bank, ...add]; if (!write('cok_bank', next)) return false;
+  bank = next; renderBank(); return true;
+};
+
+/* question bank: filter by exam and topic too */
+$('bankSub').closest('.field').insertAdjacentHTML('beforebegin', fieldSelect('Examination','bankExam',EXAMS));
+$('bankSub').closest('.field').insertAdjacentHTML('afterend', '<div class="field"><label for="bankTopic">Topic</label><select id="bankTopic"></select></div>');
+renderBank = () => {
+  const s = $('bankSub').value, e = $('bankExam').value, f = $('bankFind').value.toLowerCase(), keep = $('bankTopic').value;
+  let list = bank.filter(q => examOf(q) === e && (!s || q.subject === s));
+  const topics = [...new Set(list.map(q => q.topic))].sort();
+  $('bankTopic').innerHTML = '<option value="">All topics</option>' + topics.map(t => `<option>${esc(t)}</option>`).join('');
+  if (topics.includes(keep)) $('bankTopic').value = keep;
+  const t = $('bankTopic').value;
+  list = list.filter(q => (!t || q.topic === t) && (q.text + ' ' + q.topic).toLowerCase().includes(f));
+  $('bankList').innerHTML = `<p class="hint">${list.length} question(s)${list.length > 50 ? ', showing 50' : ''}</p>` + list.slice(0,50).map(q => `<div class="row"><b>${esc(q.subject)}, ${esc(q.topic)}</b><br>${esc(q.text)} (Answer ${q.answer})<br><button class="btn-light" onclick="editQ('${q.id}')">Edit</button><button class="btn-danger" onclick="deleteQ('${q.id}')">Delete</button></div>`).join('');
+};
+$('bankSub').onchange = $('bankExam').onchange = $('bankTopic').onchange = () => renderBank();
+$('bankFind').oninput = () => renderBank();
+
+/* admin tiles */
+const adminPage = $('page-admin');
+adminPage.insertAdjacentHTML('beforeend', `<div class="card" data-tile="Announcements"><div class="field"><label for="newsText">New announcement</label><textarea id="newsText" rows="4"></textarea></div><button class="btn-primary" onclick="postNews()">Post to students</button><div id="newsAdmin"></div></div>
+<div class="card" data-tile="Timetable"><div class="field"><label for="ttText">Class timetable (one class per line)</label><textarea id="ttText" rows="8"></textarea></div><button class="btn-primary" onclick="saveTimetable()">Save timetable</button></div>`);
+const NAMES = {'Add a question':'Add Question','Bulk import':'Import Exams','Welcome message':'COK Details','Question bank':'Question Bank','Upload an e-lesson':'E-Lessons','Add a formula':'Formulas','Upload a video':'Video Lessons'};
+const cards = [...adminPage.querySelectorAll(':scope > .card')];
+cards.forEach(c => c.dataset.tile ||= NAMES[Object.keys(NAMES).find(k => c.querySelector('h3').textContent.startsWith(k))]);
+const order = ['Import Exams','Add Question','Question Bank','E-Lessons','Video Lessons','Formulas','Announcements','Timetable','COK Details'];
+adminPage.querySelector('.section-title').insertAdjacentHTML('afterend', '<div id="tiles">' + order.map(n => `<button class="card" onclick="openTile('${n}')">${n}</button>`).join('') + '</div><button id="tileBack" class="btn-light" onclick="openTile()">← All admin tools</button>');
+function openTile(name) {
+  cards.forEach(c => c.hidden = c.dataset.tile !== name);
+  $('tiles').hidden = !!name; $('tileBack').hidden = !name;
+  if (name === 'Announcements') listNews();
+  if (name === 'Timetable') $('ttText').value = shared.timetable || '';
+}
+const baseEdit = editQ;
+editQ = id => { openTile('Add Question'); baseEdit(id); };
+const newsRows = admin => (shared.news || []).map(n => `<div class="row"><b>${esc(n.date)}</b><br><span style="white-space:pre-line">${esc(n.text)}</span>${admin ? `<br><button class="btn-danger" onclick="deleteNews('${n.id}')">Delete</button>` : ''}</div>`).join('');
+function listNews() { $('newsAdmin').innerHTML = newsRows(true); }
+async function postNews() {
+  const text = $('newsText').value.trim(); if (!isAdmin || !text) return;
+  if (await saveShared({...shared, news:[{id:uid(), date:new Date().toLocaleDateString('en-GB'), text}, ...(shared.news || [])].slice(0,30)})) { $('newsText').value = ''; listNews(); alert('Announcement posted.'); }
+}
+async function deleteNews(id) { if (isAdmin && confirm('Delete?') && await saveShared({...shared, news:shared.news.filter(n => n.id !== id)})) listNews(); }
+async function saveTimetable() { if (isAdmin && await saveShared({...shared, timetable:$('ttText').value.trim()})) alert('Timetable saved.'); }
+
+/* new menu items */
+const EXTRA = {news:'Announcements', contact:'Contact Us', timetable:'Class Timetable', results:'My Results', help:'Help / FAQ', board:'Leaderboard'};
+Object.assign(MENU, EXTRA);
+$('menu').insertAdjacentHTML('beforeend', Object.entries(EXTRA).map(([k,v]) => `<button class="btn-light" data-m="${k}" onclick="openMenu('${k}')">${v}</button>`).join(''));
+const baseMenu = openMenu;
+openMenu = async k => {
+  if (!EXTRA[k]) return baseMenu(k);
+  const d = info(), phone = d.phone.replace(/\D/g,'');
+  let html = '';
+  if (k === 'news') html = newsRows() || '<p class="hint">No announcements yet.</p>';
+  if (k === 'timetable') html = `<p style="white-space:pre-line">${esc(shared.timetable || 'No timetable yet.')}</p>`;
+  if (k === 'contact') html = phone ? external('tel:' + phone, 'Call ' + phone) + external('https://wa.me/' + phone.replace(/^0/,'234'), 'Chat on WhatsApp') + (d.email ? external('mailto:' + esc(d.email), esc(d.email)) : '') + `<p>${esc(d.address)}</p>` : '<p class="hint">Contact details have not been added yet.</p>';
+  if (k === 'results') html = (db.attempts || []).slice().reverse().map(a => `<div class="row"><b>${esc(a.subject)}</b> (${esc(a.type)})<br>${a.correct} of ${a.total}, ${a.score}%<br>${esc(a.date)}</div>`).join('') || '<p class="hint">No results yet.</p>';
+  if (k === 'help') html = ['How do I practise? Open Practice, choose the examination, subject and topic, then start.','How do I take a mock? Open Mock and choose a subject, or the full UTME mock.','Where are lessons? Open Video Class or E-Lesson.','New questions or lessons missing? Tap Exit and log in again.','Forgot your password? Contact COK.'].map(t => `<div class="row">${t}</div>`).join('');
+  $('menu').hidden = true; $('infoTitle').textContent = EXTRA[k]; $('infoBody').innerHTML = html; showPage('info');
+  if (k === 'board') {
+    try { const s = await fs.collection('leaderboard').get();
+      $('infoBody').innerHTML = s.docs.map(x => x.data()).sort((a,b) => b.points - a.points).slice(0,20).map((r,i) => `<div class="row">${i+1}. <b>${esc(r.name)}</b>: ${Number(r.points)} correct answers</div>`).join('') || '<p class="hint">No scores yet.</p>';
+    } catch(e) { $('infoBody').innerHTML = '<p class="hint">Leaderboard is not available yet.</p>'; }
+  }
+};
+const submitWithBoard = submitExam;
+submitExam = (id, auto) => {
+  const before = (db.attempts || []).length;
+  submitWithBoard(id, auto);
+  if (isAdmin || !auth.currentUser || db.attempts.length === before) return;
+  const points = db.attempts.reduce((n,a) => n + a.correct, 0), [first, ...rest] = user.name.split(' ');
+  fs.doc('leaderboard/' + auth.currentUser.uid).set({name:first + (rest.length ? ' ' + rest.at(-1)[0] + '.' : ''), points}).catch(() => {});
+};
+const startWithTiles = startApp;
+startApp = u => {
+  openTile(); startWithTiles(u);
+  $('homeNews')?.remove();
+  if (shared.news?.length) $('homeCok').insertAdjacentHTML('beforebegin', `<div id="homeNews" class="card"><b>Latest announcement</b><br>${esc(shared.news[0].text)}</div>`);
+};
 </script>
 </body>
 </html>
