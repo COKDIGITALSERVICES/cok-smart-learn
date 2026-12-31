@@ -2202,7 +2202,7 @@ startApp = u => { startBefore15(u); if (wanted && !isAdmin) { $('welcome').hidde
 </style>
 <script>
 /* ===== VERSION 5.0, BOOK PREVIEW PICTURES AND REVIEWS, PROFILE PHOTO ===== */
-$('loginScreen').querySelector('.legal').insertAdjacentHTML('beforeend', '<div class="ver">Latest version 5.0</div>');
+$('loginScreen').querySelector('.legal').insertAdjacentHTML('beforeend', '<div class="ver">Latest version 5.1</div>');
 
 $('bUrl').closest('.field').insertAdjacentHTML('afterend', '<div class="field"><label for="bShots">Preview pictures (optional, up to 3)</label><input id="bShots" type="file" accept="image/*" multiple></div><div class="field"><label for="bReview">Written review</label><textarea id="bReview" rows="5"></textarea></div>');
 saveBook = async () => {
@@ -2253,6 +2253,91 @@ addEventListener('beforeinstallprompt', e => {
   if (!document.getElementById('installBtn')) document.querySelector('#loginScreen .loginbar').insertAdjacentHTML('beforeend', '<button id="installBtn" onclick="installApp()" style="margin-top:8px;background:#c9a23f;color:#0f1f44;font-weight:700">Install app</button>');
 });
 async function installApp() { if (!installEvent) return; installEvent.prompt(); await installEvent.userChoice; installEvent = null; document.getElementById('installBtn').remove(); }
+</script>
+<style>
+.loginbar{box-shadow:0 8px 24px #0004}
+.loginbar nav{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}
+.loginbar nav button{grid-column:span 4;border-radius:10px;padding:9px 2px}
+.loginbar nav button:nth-child(n+4){grid-column:span 3}
+.loginbar>#installBtn{border-radius:10px;width:100%;padding:10px}
+</style>
+<script>
+/* ===== HIDDEN ADMIN ENTRY ===== */
+document.querySelector('#authLogin button[onclick*="authAdmin"]').remove();
+let logoTaps = 0, tapTimer;
+document.querySelector('#loginScreen .login-logo').addEventListener('click', () => {
+  clearTimeout(tapTimer); tapTimer = setTimeout(() => logoTaps = 0, 1500);
+  if (++logoTaps === 5) { logoTaps = 0; authView('authAdmin'); }
+});
+const adminLink = () => { if (location.hash === '#admin') authView('authAdmin'); };
+addEventListener('hashchange', adminLink); adminLink();
+</script>
+<style>
+.loginbar strong,.topbar-brand strong{font-weight:800!important;letter-spacing:.3px}
+.topbar,.loginbar{background:linear-gradient(135deg,#0a1736 0%,#1d3a78 100%)}
+.loginbar{border-width:2px}.loginbar strong{font-size:15px;color:#f4d98a}
+.topbar-brand strong{color:#f4d98a}
+.login-card{border-top:5px solid var(--gold)}
+.card,.quick button,.services button{box-shadow:0 8px 22px rgba(15,31,68,.09)}
+.quick button{font-weight:700}
+.quick svg.i{box-sizing:content-box;padding:10px;border-radius:50%;background:#0f1f44;color:#f4d98a}
+.section-title h2{border-left:5px solid var(--gold);padding-left:10px}
+.btn-primary,.btn-light,.btn-outline,.btn-gold,.quick button{transition:transform .1s}
+button:active{transform:scale(.97)}
+.big{font-size:40px;font-weight:800;color:var(--accent);text-align:center}.big span{display:block;font-size:12px;color:var(--muted)}
+</style>
+<script>
+/* ===== QUICK LINKS AND APP USERS ===== */
+const OFFICIAL = [{id:'caps', title:'JAMB CAPS Access', url:'https://efacility.jamb.gov.ng/'}, {id:'waec', title:'WAEC Result Checking', url:'https://www.waecdirect.org/'}, {id:'neco', title:'NECO Result Checking', url:'https://results.neco.gov.ng/'}];
+const quickLinks = () => [...OFFICIAL, ...(shared.links || [])];
+$('menu').insertAdjacentHTML('afterbegin', '<h4>Quick links</h4><div id="qlMenu"></div>');
+const drawQuickMenu = () => $('qlMenu').innerHTML = quickLinks().map(l => `<button class="btn-light ql" onclick="openQuick('${l.id}')">${esc(l.title)}</button>`).join('');
+function openQuick(id) {
+  const l = quickLinks().find(x => x.id === id); if (!l) return;
+  $('menu').hidden = true; $('infoTitle').textContent = l.title;
+  $('infoBody').innerHTML = '<p class="para"><b>Contact COK for guidance</b> before you proceed, so that your details are entered correctly. Never share your password or PIN with anyone you do not trust.</p>'
+    + wa(`Hello COK, I need guidance on ${l.title}.`, 'Contact COK on WhatsApp') + `<a class="btn-light dl" href="${l.url}" target="_blank" rel="noopener">Continue to the website</a>`;
+  showPage('info');
+}
+const startBefore18 = startApp; startApp = u => { startBefore18(u); drawQuickMenu(); };
+
+/* admin: add quick links, see app users and their records */
+['Quick Links','App Users'].forEach(n => $('tiles').insertAdjacentHTML('beforeend', `<button class="card" onclick="openTile('${n}')">${n}</button>`));
+[['Quick Links','<div class="field"><label for="lTitle">Link name</label><input id="lTitle"></div><div class="field"><label for="lUrl">Web address</label><input id="lUrl" type="url" placeholder="https://"></div><button class="btn-primary" onclick="saveLink()">Add quick link</button><div id="linkAdmin"></div>'], ['App Users','<div id="userStats"></div><div class="field"><label for="userFind">Search name or phone</label><input id="userFind"></div><div id="userList"></div>']]
+  .forEach(([n, html]) => { adminPage.insertAdjacentHTML('beforeend', `<div class="card" data-tile="${n}" hidden>${html}</div>`); cards.push(adminPage.lastElementChild); });
+const listLinks = () => $('linkAdmin').innerHTML = (shared.links || []).map(l => `<div class="row"><b>${esc(l.title)}</b><br>${esc(l.url)}<br><button class="btn-danger" onclick="deleteLink('${l.id}')">Delete</button></div>`).join('');
+async function saveLink() {
+  const title = $('lTitle').value.trim(), u = link($('lUrl').value.trim());
+  if (!isAdmin) return;
+  if (!title || !u) return alert('Add a name and an https web address.');
+  if (await saveShared({...shared, links:[...(shared.links || []), {id:uid(), title, url:u.href}]})) { $('lTitle').value = $('lUrl').value = ''; listLinks(); drawQuickMenu(); }
+}
+async function deleteLink(id) { if (isAdmin && confirm('Delete this link?') && await saveShared({...shared, links:shared.links.filter(l => l.id !== id)})) { listLinks(); drawQuickMenu(); } }
+
+let people = [];
+async function loadUsers() {
+  $('userStats').textContent = 'Loading…';
+  try { people = (await fs.collection('users').get()).docs.map(d => ({id:d.id, ...d.data()})); } catch(e) { $('userStats').textContent = ''; return cloudError(e); }
+  const by = {}; people.forEach(p => by[p.department || 'Not set'] = (by[p.department || 'Not set'] || 0) + 1);
+  $('userStats').innerHTML = `<p class="big">${people.length}<span>registered students</span></p><p class="hint">${Object.entries(by).map(([k,v]) => esc(k) + ': ' + v).join(' · ')}</p>`;
+  listUsers();
+}
+function listUsers() {
+  const f = $('userFind').value.toLowerCase();
+  $('userList').innerHTML = people.filter(p => `${p.name} ${p.phone}`.toLowerCase().includes(f)).map(p => `<div class="row"><b>${esc(p.name)}</b><br>${esc(p.phone)} · ${esc(p.department || '-')}<br><button class="btn-light" onclick="showRecord('${p.id}')">View record</button><div id="rec-${p.id}"></div></div>`).join('');
+}
+$('userFind').oninput = listUsers;
+async function showRecord(id) {
+  const p = people.find(x => x.id === id), box = $('rec-' + id);
+  const info = [['Email',p.email],['Gender',p.gender],['Date of birth',p.dob],['State / LGA',[p.state,p.lga].filter(Boolean).join(', ')],['Institution',p.institution],['Course',p.course],['Subjects',(p.subjects || []).join(', ')],['JAMB number',p.jamb]].map(([a,b]) => `${a}: ${esc(b || '-')}`).join('<br>');
+  let results;
+  try { const d = await fs.doc('progress/' + id).get(), a = d.exists ? d.data().attempts || [] : [];
+    results = a.length ? `<b>${a.length} session(s)</b><br>` + a.slice(-10).reverse().map(x => `${esc(x.subject)}: ${Number(x.correct)}/${Number(x.total)} (${Number(x.score)}%)`).join('<br>') : 'No sessions yet.';
+  } catch(e) { results = 'Results are blocked until the Firebase rule is updated.'; }
+  box.innerHTML = `<p>${info}</p><p>${results}</p>`;
+}
+const tileBefore18 = openTile; openTile = name => { tileBefore18(name); if (name === 'Quick Links') listLinks(); if (name === 'App Users') loadUsers(); };
+PAGES.privacy[1] += para(['<b>Records:</b> COK administrators can view your study results to guide you.']);
 </script>
 </body>
 </html>
