@@ -407,7 +407,7 @@ textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);borde
 
 <!-- LOGIN -->
 <div class="login-screen" id="loginScreen"><div class="login-card">
-<div class="login-logo"><img src="cok-logo.jpg" alt="COK"></div><h1>COK SMART LEARN</h1><p class="tag">JAMB preparation · online version 14</p>
+<div class="login-logo"><img src="cok-logo.jpg" alt="COK"></div><h1>COK SMART LEARN</h1><p class="tag">JAMB preparation</p>
 <div id="authLogin"><div class="field"><label for="liPhone">Phone number</label><input id="liPhone" type="tel" ></div><div class="field"><label for="liPass">Password</label><input id="liPass" type="password" ></div>
 <button class="btn-primary" onclick="login()">Log in</button>
 <button class="btn-light" onclick="authView('authReg')">Register as a new student</button>
@@ -2191,6 +2191,55 @@ function wantPage(k) {
 }
 const startBefore15 = startApp;
 startApp = u => { startBefore15(u); if (wanted && !isAdmin) { $('welcome').hidden = true; openWanted(wanted); } wanted = null; };
+</script>
+<style>
+.ver{margin-top:10px;font-weight:700}
+.review-text{white-space:pre-line;margin-top:8px}
+.photo-edit{text-align:center}.photo-edit img{width:96px;height:96px;border-radius:50%;object-fit:cover;margin-bottom:10px;border:2px solid var(--gold)}
+</style>
+<script>
+/* ===== VERSION 5.0, BOOK PREVIEW PICTURES AND REVIEWS, PROFILE PHOTO ===== */
+$('loginScreen').querySelector('.legal').insertAdjacentHTML('beforeend', '<div class="ver">Latest version 5.0</div>');
+
+$('bUrl').closest('.field').insertAdjacentHTML('afterend', '<div class="field"><label for="bShots">Preview pictures (optional, up to 3)</label><input id="bShots" type="file" accept="image/*" multiple></div><div class="field"><label for="bReview">Written review</label><textarea id="bReview" rows="5"></textarea></div>');
+saveBook = async () => {
+  if (!isAdmin) return;
+  const title = $('bTitle').value.trim(), free = $('bAccess').value === 'Free', price = free ? 0 : Number($('bPrice').value), cover = $('bCover').files[0], raw = $('bUrl').value.trim(), u = link(raw), shots = [...($('bShots').files || [])].slice(0, 3);
+  if (!title || !cover || (!free && !(price > 0))) return alert('Add the name, front cover and price.');
+  if ((free || raw) && !u) return alert('Add a link that starts with https://');
+  const ids = [];
+  try { for (const f of [cover, ...shots]) { const id = uid(); await storeImage(id, await readFile(f)); ids.push(id); } }
+  catch(e) { return alert('A picture could not be uploaded. Try a smaller one.'); }
+  const item = {id:uid(), type:$('bType').value, access:$('bAccess').value, title, price, cover:ids[0], shots:ids.slice(1), review:$('bReview').value.trim(), url:u ? u.href : ''};
+  if (await saveShared({...shared, books:[...(shared.books || []), item]})) {
+    ['bTitle','bPrice','bUrl','bCover','bShots','bReview'].forEach(i => $(i).value = ''); drawBooks($('bookAdmin'), true); alert('Added to the bookstore.');
+  }
+};
+const drawBefore16 = drawBooks;
+drawBooks = (box, admin) => {
+  drawBefore16(box, admin);
+  box.querySelectorAll('.book').forEach((row, i) => {
+    const b = shared.books[i];
+    if (b.review) row.insertAdjacentHTML('beforeend', `<p class="review-text"><b>Review</b><br>${esc(b.review)}</p>`);
+    (b.shots || []).forEach(ref => { const mark = document.createElement('span'); row.append(mark); showImage(ref, mark); });
+  });
+};
+
+/* students change their profile picture */
+const menuBefore16 = openMenu;
+openMenu = async k => {
+  await menuBefore16(k);
+  if (k === 'settings' && !isAdmin) $('infoBody').insertAdjacentHTML('afterbegin', `<div class="photo-edit"><img id="myPhoto" src="${user.photo || 'cok-logo.jpg'}" alt="Your photo"><div class="field"><label for="newPhoto">Change profile picture</label><input id="newPhoto" type="file" accept="image/*"></div><button class="btn-primary" onclick="changePhoto()">Save picture</button></div><hr>`);
+};
+async function changePhoto() {
+  const f = $('newPhoto').files[0];
+  if (isAdmin || !auth.currentUser) return;
+  if (!f) return alert('Choose a picture first.');
+  let photo; try { photo = await shrink(f); } catch(e) { return alert('That photo could not be read. Try a JPG or PNG.'); }
+  try { await fs.doc('users/' + auth.currentUser.uid).set({...user, photo}); } catch(e) { return cloudError(e); }
+  user.photo = photo; $('myPhoto').src = $('heroPhoto').src = photo;
+  $('avatar').innerHTML = `<img src="${photo}" alt="">`; $('newPhoto').value = ''; alert('Profile picture updated.');
+}
 </script>
 </body>
 </html>
