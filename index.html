@@ -402,6 +402,9 @@ textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);borde
 #tiles button{min-height:74px;margin:0;font-weight:700;font-size:14px;color:inherit;cursor:pointer}
 #tileBack{margin-bottom:10px}
 </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f1f44">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 
@@ -2240,6 +2243,16 @@ async function changePhoto() {
   user.photo = photo; $('myPhoto').src = $('heroPhoto').src = photo;
   $('avatar').innerHTML = `<img src="${photo}" alt="">`; $('newPhoto').value = ''; alert('Profile picture updated.');
 }
+</script>
+<script>
+/* ===== INSTALL AS AN APP ===== */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+let installEvent = null;
+addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); installEvent = e;
+  if (!document.getElementById('installBtn')) document.querySelector('#loginScreen .loginbar').insertAdjacentHTML('beforeend', '<button id="installBtn" onclick="installApp()" style="margin-top:8px;background:#c9a23f;color:#0f1f44;font-weight:700">Install app</button>');
+});
+async function installApp() { if (!installEvent) return; installEvent.prompt(); await installEvent.userChoice; installEvent = null; document.getElementById('installBtn').remove(); }
 </script>
 </body>
 </html>
