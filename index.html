@@ -407,7 +407,7 @@ textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);borde
 
 <!-- LOGIN -->
 <div class="login-screen" id="loginScreen"><div class="login-card">
-<div class="login-logo"><img src="cok-logo.jpg" alt="COK"></div><h1>COK SMART LEARN</h1><p class="tag">JAMB preparation · online version 9</p>
+<div class="login-logo"><img src="cok-logo.jpg" alt="COK"></div><h1>COK SMART LEARN</h1><p class="tag">JAMB preparation · online version 14</p>
 <div id="authLogin"><div class="field"><label for="liPhone">Phone number</label><input id="liPhone" type="tel" ></div><div class="field"><label for="liPass">Password</label><input id="liPass" type="password" ></div>
 <button class="btn-primary" onclick="login()">Log in</button>
 <button class="btn-light" onclick="authView('authReg')">Register as a new student</button>
@@ -1843,7 +1843,7 @@ goStep(0);
 /* ===== OPTIONAL THEME, HOME CARD, MENU, POLICIES, CORNER CALCULATOR ===== */
 const theme = t => { document.documentElement.dataset.theme = t; localWrite('cok_theme', t); };
 theme(read('cok_theme', 'light'));
-const OWNER = 'COK SMART LEARN is developed and operated under COK Educational Consultancy & Digital Services.';
+const OWNER = 'COK SMART LEARN is developed and operated under CIRCLE OF KNOWLEDGE EDUCATIONAL CONSULTANCY.';
 const para = a => a.map(t => `<p class="para">${t}</p>`).join('');
 const PAGES = {
   about: ['About COK', para([OWNER, 'COK is the platform administrator.', 'Empowering Minds. Shaping Futures.'])],
@@ -2072,6 +2072,125 @@ openMenu = async k => {
   $('menu').hidden = true; $('infoTitle').textContent = 'Bookstore';
   $('infoBody').innerHTML = (bookRows() || '<p class="hint">No books on sale yet.</p>') + '<p class="hint">After paying, send your receipt to COK to receive your book.</p>'; showPage('info');
 };
+</script>
+<style>
+.hero{position:relative;padding-top:58px}
+.hero .corner-logo{position:absolute;top:10px;left:10px;width:40px;height:40px;border-radius:10px;cursor:default}
+.corner-menu{position:absolute;top:12px;right:10px;background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:10px;padding:8px 10px;font-size:12px}
+.services{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:0 0 14px}
+.services button{grid-column:span 2;background:var(--card);color:var(--accent);border:1px solid var(--gold);border-radius:14px;padding:13px 2px;font-size:12px;font-weight:700}
+.services button:nth-child(n+4){grid-column:span 3}
+.btn-wa{background:#157a47;color:#fff}
+.book .q-img{max-width:140px;margin:8px 0}
+.legal{overflow-wrap:anywhere}
+</style>
+<script>
+/* ===== CENTRE HOME PANEL, LOGIN CONTACTS, WHATSAPP BOOKSTORE ===== */
+const WA = '2349037290896', PHONE = '+234 903 729 0896', EMAIL = 'cok.educonsultandproservices@gmail.com';
+const wa = (msg, label) => `<a class="btn-wa dl" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${label}</a>`;
+INFO.phone = PHONE.replace('+234 ', '0').replace(/ /g, ''); INFO.email = EMAIL;
+
+/* home panel */
+hero.querySelector('.org').textContent = 'CIRCLE OF KNOWLEDGE EDUCATIONAL CONSULTANCY';
+hero.insertAdjacentHTML('afterbegin', '<img class="corner-logo" src="cok-logo.jpg" alt="COK"><button class="corner-menu" onclick="event.stopPropagation();$(\'menu\').hidden=!$(\'menu\').hidden">☰ Menu</button>');
+const SERVICES = {'Consultancy':'Educational and admission guidance.', 'Training':'Digital and professional skills training.', 'Tutorial':'Tutorial classes and examination preparation.', 'Registration':'Help with examination and admission registration.', 'Edu Info':'Education news and notices.'};
+hero.insertAdjacentHTML('afterend', '<div class="services">' + Object.keys(SERVICES).map(s => `<button onclick="openService('${s}')">${s}</button>`).join('') + '</div>');
+function openService(s) {
+  $('infoTitle').textContent = s;
+  $('infoBody').innerHTML = `<p class="para">${SERVICES[s]}</p>` + (s === 'Edu Info' ? newsRows() : '') + wa(`Hello COK, I need information on ${s}.`, 'Chat with COK on WhatsApp');
+  showPage('info');
+}
+
+/* login page contacts */
+$('loginScreen').querySelector('.legal').insertAdjacentHTML('afterbegin', `<b>Contact COK</b><br><a href="tel:+${WA}">${PHONE}</a> · <a href="https://wa.me/${WA}" target="_blank" rel="noopener">WhatsApp</a><br><a href="mailto:${EMAIL}">${EMAIL}</a><br><br>`);
+
+/* bookstore: cover, price or free, preview, WhatsApp order */
+const bookCard = $('bTitle').closest('.card');
+$('bTitle').closest('.field').insertAdjacentHTML('beforebegin', fieldSelect('Type','bType',['Book','E-book','Video lesson']) + '<div class="field"><label for="bCover">Front cover picture</label><input id="bCover" type="file" accept="image/*"></div>');
+$('bPrice').closest('.field').insertAdjacentHTML('beforebegin', fieldSelect('Access','bAccess',['Paid','Free']));
+$('bUrl').closest('.field').innerHTML = '<label for="bUrl" id="bUrlLabel"></label><input id="bUrl" type="url" placeholder="https://">';
+const access = () => { const free = $('bAccess').value === 'Free'; $('bPrice').closest('.field').hidden = free; $('bUrlLabel').textContent = free ? 'Link to the full item' : 'Preview link (sample only, never the full item)'; };
+$('bAccess').onchange = access; access();
+function drawBooks(box, admin) {
+  const list = shared.books || [];
+  box.innerHTML = list.map(b => { const free = b.access === 'Free';
+    return `<div class="row book"><b class="bt">${esc(b.title)}</b><br>${esc(b.type || 'Book')} · ${free ? 'Free' : '₦' + Number(b.price).toLocaleString()}<br>`
+      + (admin ? `<button class="btn-danger" onclick="deleteBook('${b.id}')">Delete</button>`
+        : (b.url ? `<a class="btn-light dl" href="${b.url}" target="_blank" rel="noopener">${free ? 'Open free' : 'Preview'}</a>` : '') + (free ? '' : wa(`Hello COK, I want to buy "${b.title}" (₦${b.price}).`, 'Buy on WhatsApp'))) + '</div>';
+  }).join('') || '<p class="hint">Nothing in the bookstore yet.</p>';
+  box.querySelectorAll('.book').forEach((row, i) => showImage(list[i].cover, row.querySelector('.bt')));
+}
+saveBook = async () => {
+  if (!isAdmin) return;
+  const title = $('bTitle').value.trim(), free = $('bAccess').value === 'Free', price = free ? 0 : Number($('bPrice').value), file = $('bCover').files[0], raw = $('bUrl').value.trim(), u = link(raw);
+  if (!title || !file || (!free && !(price > 0))) return alert('Add the name, front cover and price.');
+  if ((free || raw) && !u) return alert('Add a link that starts with https://');
+  const id = uid();
+  try { await storeImage(id, await readFile(file)); } catch(e) { return alert('The cover could not be uploaded. Try a smaller picture.'); }
+  if (await saveShared({...shared, books:[...(shared.books || []), {id:uid(), type:$('bType').value, access:$('bAccess').value, title, price, cover:id, url:u ? u.href : ''}]})) {
+    ['bTitle','bPrice','bUrl','bCover'].forEach(i => $(i).value = ''); drawBooks($('bookAdmin'), true); alert('Added to the bookstore.');
+  }
+};
+deleteBook = async id => { if (isAdmin && confirm('Delete this item?') && await saveShared({...shared, books:shared.books.filter(b => b.id !== id)})) drawBooks($('bookAdmin'), true); };
+const tileBefore12 = openTile; openTile = name => { tileBefore12(name); if (name === 'Bookstore') drawBooks($('bookAdmin'), true); };
+const menuBefore12 = openMenu;
+openMenu = async k => { await menuBefore12(k); if (k === 'books') drawBooks($('infoBody'), false); };
+PAGES.privacy[1] += para(['<b>Orders:</b> buying through WhatsApp shares your number and message with COK.']);
+</script>
+<style>
+.hero{padding-top:20px}
+.topbar{flex-wrap:wrap;row-gap:8px}
+.topbar-brand{min-width:0;flex:1}
+.topbar-brand strong{white-space:normal!important;font-size:12.5px;line-height:1.3;display:block}
+.topnav{flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.topnav button{background:transparent;color:#fff;border:1px solid #c9a23f88;border-radius:20px;padding:5px 10px;font-size:11.5px}
+.centre{color:var(--accent);font-weight:700;font-size:14px;text-align:center;margin:10px 0 4px}
+</style>
+<script>
+/* ===== CENTRE NAME AND SERVICE LIST IN THE TOP PANEL ===== */
+const CENTRE = 'CIRCLE OF KNOWLEDGE EDUCATIONAL LEARNING AND DIGITAL CENTRE';
+const bar = document.querySelector('.topbar');
+bar.querySelector('.topbar-brand strong').textContent = CENTRE;
+const sub = bar.querySelector('.topbar-brand strong').nextElementSibling; if (sub) sub.textContent = 'COK SMART LEARN';
+bar.insertAdjacentHTML('beforeend', '<nav class="topnav" aria-label="Services">' + Object.keys(SERVICES).map(s => `<button onclick="openService('${s}')">${s}</button>`).join('') + '</nav>');
+document.querySelector('.services').remove();
+hero.querySelectorAll('.org,.corner-logo,.corner-menu').forEach(e => e.remove());
+$('menuBtn').onclick = () => { $('menu').style.top = bar.offsetHeight + 'px'; $('menu').hidden = !$('menu').hidden; };
+$('loginScreen').querySelector('h1').insertAdjacentHTML('beforebegin', `<p class="centre">${CENTRE}</p>`);
+</script>
+<style>
+.login-screen{grid-template-rows:auto 1fr;grid-template-columns:100%;justify-items:center;align-content:start;row-gap:16px;overflow-y:auto}
+.loginbar{width:100%;max-width:460px;background:#0f1f44;color:#fff;border:1px solid #c9a23f;border-radius:16px;padding:12px 10px;text-align:center}
+.loginbar strong{display:block;font-size:13.5px;line-height:1.35;margin-bottom:8px}
+.loginbar nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.loginbar button{background:transparent;color:#fff;border:1px solid #c9a23f88;border-radius:20px;padding:7px 11px;font-size:12px}
+</style>
+<script>
+/* ===== LOGIN PAGE: SEPARATE BAR WITH NAME AND MENU LIST ===== */
+document.querySelector('#loginScreen .centre').remove();
+$('loginScreen').insertAdjacentHTML('afterbegin', `<header class="loginbar"><strong>${CENTRE}</strong><nav>${Object.keys(SERVICES).map(s => `<button onclick="publicService('${s}')">${s}</button>`).join('')}</nav></header>`);
+function publicService(s) {
+  $('polTitle').textContent = s;
+  $('polBody').innerHTML = `<p class="para">${SERVICES[s]}</p>` + (s === 'Edu Info' ? '<p class="para">Log in to see the latest notices.</p>' : '') + wa(`Hello COK, I need information on ${s}.`, 'Chat with COK on WhatsApp');
+  $('policy').hidden = false;
+}
+</script>
+<script>
+/* ===== E-LESSON AND BOOKSTORE IN THE BARS ===== */
+let wanted = null;
+const openWanted = k => k === 'books' ? openMenu('books') : showPage('elesson');
+const barButtons = fn => `<button onclick="${fn}('elesson')">E-Lesson</button><button onclick="${fn}('books')">Bookstore</button>`;
+document.querySelector('.topnav').insertAdjacentHTML('beforeend', barButtons('openWanted'));
+document.querySelector('.loginbar nav').insertAdjacentHTML('beforeend', barButtons('wantPage'));
+function wantPage(k) {
+  wanted = k;
+  const name = k === 'books' ? 'Bookstore' : 'E-Lesson';
+  $('polTitle').textContent = name;
+  $('polBody').innerHTML = `<p class="para">Log in or register, and the ${name} will open.</p>`;
+  $('policy').hidden = false;
+}
+const startBefore15 = startApp;
+startApp = u => { startBefore15(u); if (wanted && !isAdmin) { $('welcome').hidden = true; openWanted(wanted); } wanted = null; };
 </script>
 </body>
 </html>
